@@ -1,123 +1,261 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
+type Locale = 'en' | 'de' | 'tr';
 type Section = 'All' | 'Culture' | 'Community' | 'Wellbeing' | 'Events' | 'Opportunities';
 
 const entries = [
-  {
-    title: 'Lambda Queeres Jugendzentrum',
-    type: 'Community',
-    place: 'Berlin · ages 14–21',
-    detail: 'Open youth centre for queer teens and young adults, with drop-ins, groups, creative activities and advice.',
-    icon: '◎',
-    tone: 'mint',
-    url: 'https://lambda-bb.de/projekte/queeres-jugendzentrum/',
-  },
-  {
-    title: 'COC Amsterdam · Young & Out',
-    type: 'Community',
-    place: 'Amsterdam · up to 18',
-    detail: 'Peer-led meetups for LGBTQIA+ young people, including those who are still figuring things out. Check the official page for the next gathering.',
-    icon: '✳',
-    tone: 'violet',
-    url: 'https://www.cocamsterdam.nl/en/thema/jong-en-out/',
-  },
-  {
-    title: 'IHLIA LGBTI Heritage',
-    type: 'Culture',
-    place: 'Amsterdam · culture & archives',
-    detail: 'LGBTQIA+ history, a public exhibition space, books, archives and a programme of talks and workshops.',
-    icon: '⌘',
-    tone: 'pink',
-    url: 'https://ihlia.nl/en/',
-  },
-  {
-    title: 'Track · Räume für junge Queers',
-    type: 'Community',
-    place: 'Münsterland · incl. Emsdetten',
-    detail: 'Youth drop-ins and advice for LGBTQIA+ young people up to 27. Current locations include Münster, Emsdetten, Greven and Lengerich.',
-    icon: '◎',
-    tone: 'mint',
-    url: 'https://www.vse-nrw.de/der-vse/vse-muensterland/einrichtungen/muenster/track/',
-  },
-  {
-    title: 'Thessaloniki Pride',
-    type: 'Events',
-    place: 'Thessaloniki · year-round',
-    detail: 'Community organisation behind the annual Pride and year-round workshops, training, exhibitions and campaigns. Check the official page for current dates.',
-    icon: '✦',
-    tone: 'blue',
-    url: 'https://thessalonikipride.com/the-organization/?lang=en',
-  },
-  {
-    title: 'SPoD · Suna Sözer Community Centre',
-    type: 'Wellbeing',
-    place: 'Istanbul · community programme',
-    detail: 'Community-led workshops, gatherings and support work. Activity eligibility and participation conditions vary, so check the current programme directly.',
-    icon: '♡',
-    tone: 'peach',
-    url: 'https://spod.org.tr/suna-sozer-topluluk-merkezi-kapilarini-aciyor/',
-  },
-  {
-    title: 'Kaos GL · Culture & Education',
-    type: 'Culture',
-    place: 'Ankara · Türkiye-wide work',
-    detail: 'Cultural studies, publications, exhibitions, media projects and human-rights education from an LGBTQIA+ organisation based in Ankara.',
-    icon: '↗',
-    tone: 'gold',
-    url: 'https://kaosgldernegi.org/en/',
-  },
+  { id: 'lambda', type: 'Community', icon: '◎', tone: 'mint', url: 'https://lambda-bb.de/projekte/queeres-jugendzentrum/' },
+  { id: 'coc', type: 'Community', icon: '✳', tone: 'violet', url: 'https://www.cocamsterdam.nl/en/thema/jong-en-out/' },
+  { id: 'ihlia', type: 'Culture', icon: '⌘', tone: 'pink', url: 'https://ihlia.nl/en/' },
+  { id: 'track', type: 'Community', icon: '◎', tone: 'mint', url: 'https://www.vse-nrw.de/der-vse/vse-muensterland/einrichtungen/muenster/track/' },
+  { id: 'pride', type: 'Events', icon: '✦', tone: 'blue', url: 'https://thessalonikipride.com/the-organization/?lang=en' },
+  { id: 'spod', type: 'Wellbeing', icon: '♡', tone: 'peach', url: 'https://spod.org.tr/suna-sozer-topluluk-merkezi-kapilarini-aciyor/' },
+  { id: 'kaos', type: 'Culture', icon: '↗', tone: 'gold', url: 'https://kaosgldernegi.org/en/' },
 ] as const;
+
+const copy = {
+  en: {
+    announcement: 'THE CULTURE & COMMUNITY DISCOVERY PORTAL',
+    topNote: 'INDEPENDENT · HUMAN-CENTRED · EUROPEAN',
+    nav: ['Discover', 'Regions', 'About'],
+    cta: 'Explore directory',
+    heroEyebrow: 'A PLACE TO FIND YOUR PEOPLE & YOUR CULTURE',
+    heroTitle: 'Queer culture.',
+    heroAccent: 'Closer together.',
+    heroText: 'Discover independent culture, welcoming communities, creative events and opportunities across Europe and the Mediterranean.',
+    explore: 'Explore the portal',
+    what: 'What is PRIZMAA?',
+    safeNote: 'Built around culture, belonging and safer discovery — not dating or matchmaking.',
+    artAlt: 'Abstract illustration representing connected cultural communities',
+    core: 'FIND\nYOUR\nSPACE',
+    artTags: ['CULTURE', 'COMMUNITY', 'POSSIBILITY'],
+    artCaption: 'A connected cultural universe',
+    statsLabel: 'Portal focus',
+    stats: ['Discover culture', 'Find community', 'Explore opportunities', 'Meet ideas, not algorithms'],
+    regionEyebrow: 'EXPLORE BY REGION',
+    regionTitle: 'A wider world,',
+    regionAccent: 'within reach.',
+    regionIntro: 'PRIZMAA is being shaped as a regional guide to queer-friendly culture and community. These are starting points, not verified venue pins.',
+    mapAlt: 'Abstract, non-geographic network illustration',
+    mapNote: 'CONCEPT NETWORK · NOT TO SCALE',
+    regionList: 'REGIONAL STARTING POINTS',
+    areaCount: '05 AREAS',
+    regionDisclaimer: 'Regional hubs are editorial focus areas. Specific organisations and venues appear only after verification.',
+    directoryEyebrow: 'THE PRIZMAA DIRECTORY',
+    directoryTitle: 'Find what',
+    directoryAccent: 'moves you.',
+    directoryIntro: 'A carefully organised starting point for culture, connection and creative life.',
+    categories: { All: 'All', Culture: 'Culture', Community: 'Community', Wellbeing: 'Wellbeing', Events: 'Events', Opportunities: 'Opportunities' },
+    searchPlaceholder: 'Search themes, topics or places...',
+    searchLabel: 'Search directory',
+    searchKey: 'SEARCH',
+    sourceLabel: 'OFFICIAL SOURCE',
+    officialSite: 'Official site',
+    noResults: 'No entries match that search. Try another word or choose “All”.',
+    checkedTitle: 'Checked against official sources · December 2026.',
+    checkedText: "Links lead to the organisations' own websites. Opening hours, programmes and age rules can change; confirm details directly before attending. A listing is informational, not an endorsement.",
+    aboutEyebrow: 'THE IDEA BEHIND PRIZMAA',
+    aboutTitle: 'More visibility.',
+    aboutAccent: 'More possibility.',
+    aboutText1: 'PRIZMAA brings independent queer culture, creative work, community organisations and opportunities into one thoughtful discovery experience.',
+    aboutText2: 'It is not a dating service. It is a cultural portal designed to help people discover places to learn, create, participate and belong.',
+    collaboration: 'Talk about a collaboration',
+    footerLine: 'BEYOND IDENTITY. INTO POSSIBILITY.',
+    footerRights: '© 2026 PRIZMAA · CULTURE & COMMUNITY',
+    languageLabel: 'Choose language',
+    cards: {
+      lambda: { title: 'Lambda Queeres Jugendzentrum', place: 'Berlin · ages 14–21', detail: 'Open youth centre for queer teens and young adults, with drop-ins, groups, creative activities and advice.' },
+      coc: { title: 'COC Amsterdam · Young & Out', place: 'Amsterdam · up to 18', detail: 'Peer-led meetups for LGBTQIA+ young people. Check the official page for details about the next gathering.' },
+      ihlia: { title: 'IHLIA LGBTI Heritage', place: 'Amsterdam · culture & archives', detail: 'LGBTQIA+ history, a public exhibition space, books, archives and a programme of talks and workshops.' },
+      track: { title: 'Track · Räume für junge Queers', place: 'Münsterland · incl. Emsdetten', detail: 'Youth drop-ins and advice for LGBTQIA+ young people up to 27. Locations include Münster, Emsdetten, Greven and Lengerich.' },
+      pride: { title: 'Thessaloniki Pride', place: 'Thessaloniki · year-round', detail: 'Community organisation behind the annual Pride and year-round workshops, training, exhibitions and campaigns. Check the official page for current dates.' },
+      spod: { title: 'SPoD · Suna Sözer Community Centre', place: 'Istanbul · community programme', detail: 'Community-led workshops, gatherings and support work. Participation conditions vary; check the current programme directly.' },
+      kaos: { title: 'Kaos GL · Culture & Education', place: 'Ankara · Türkiye-wide work', detail: 'Cultural studies, publications, exhibitions, media projects and human-rights education from an LGBTQIA+ organisation based in Ankara.' },
+    },
+  },
+  de: {
+    announcement: 'PORTAL FÜR QUEERE KULTUR UND COMMUNITY',
+    topNote: 'UNABHÄNGIG · MENSCHENZENTRIERT · EUROPAWEIT',
+    nav: ['Entdecken', 'Regionen', 'Über uns'],
+    cta: 'Verzeichnis entdecken',
+    heroEyebrow: 'EIN ORT FÜR MENSCHEN, KULTUR UND ZUGEHÖRIGKEIT',
+    heroTitle: 'Queere Kultur.',
+    heroAccent: 'Näher zusammen.',
+    heroText: 'Entdecke unabhängige Kultur, offene Communities, kreative Veranstaltungen und Möglichkeiten in Europa und im Mittelmeerraum.',
+    explore: 'Portal entdecken',
+    what: 'Was ist PRIZMAA?',
+    safeNote: 'Im Mittelpunkt stehen Kultur, Zugehörigkeit und sicheres Entdecken — nicht Dating oder Partnervermittlung.',
+    artAlt: 'Abstrakte Illustration vernetzter kultureller Communities',
+    core: 'FINDE\nDEINEN\nORT',
+    artTags: ['KULTUR', 'COMMUNITY', 'MÖGLICHKEITEN'],
+    artCaption: 'Ein vernetzter Kulturraum',
+    statsLabel: 'Schwerpunkte des Portals',
+    stats: ['Kultur entdecken', 'Community finden', 'Möglichkeiten entdecken', 'Ideen statt Algorithmen'],
+    regionEyebrow: 'NACH REGION ENTDECKEN',
+    regionTitle: 'Eine größere Welt,',
+    regionAccent: 'ganz nah.',
+    regionIntro: 'PRIZMAA entwickelt sich zu einem regionalen Wegweiser für queere Kultur und Community. Dies sind Ausgangspunkte, keine geprüften Veranstaltungsorte auf einer Karte.',
+    mapAlt: 'Abstrakte, nicht geografische Netzwerkillustration',
+    mapNote: 'KONZEPTNETZWERK · NICHT MASSSTABSGETREU',
+    regionList: 'REGIONALE AUSGANGSPUNKTE',
+    areaCount: '05 REGIONEN',
+    regionDisclaimer: 'Die Regionen sind redaktionelle Schwerpunkte. Konkrete Organisationen und Orte werden erst nach Prüfung aufgenommen.',
+    directoryEyebrow: 'DAS PRIZMAA-VERZEICHNIS',
+    directoryTitle: 'Finde, was',
+    directoryAccent: 'dich bewegt.',
+    directoryIntro: 'Ein sorgfältig geordneter Einstieg in Kultur, Begegnung und kreatives Leben.',
+    categories: { All: 'Alle', Culture: 'Kultur', Community: 'Community', Wellbeing: 'Wohlbefinden', Events: 'Veranstaltungen', Opportunities: 'Möglichkeiten' },
+    searchPlaceholder: 'Themen, Inhalte oder Orte suchen...',
+    searchLabel: 'Verzeichnis durchsuchen',
+    searchKey: 'SUCHEN',
+    sourceLabel: 'OFFIZIELLE QUELLE',
+    officialSite: 'Offizielle Website',
+    noResults: 'Keine Einträge gefunden. Suche mit einem anderen Begriff oder wähle „Alle“.',
+    checkedTitle: 'Anhand offizieller Quellen geprüft · Dezember 2026.',
+    checkedText: 'Die Links führen zu den Websites der Organisationen. Öffnungszeiten, Programme und Altersregeln können sich ändern. Bitte bestätige die Angaben direkt vor einem Besuch. Ein Eintrag ist Information, keine Empfehlung.',
+    aboutEyebrow: 'DIE IDEE HINTER PRIZMAA',
+    aboutTitle: 'Mehr Sichtbarkeit.',
+    aboutAccent: 'Mehr Möglichkeiten.',
+    aboutText1: 'PRIZMAA bündelt unabhängige queere Kultur, kreative Arbeit, Community-Organisationen und Möglichkeiten in einer übersichtlichen Entdeckungsplattform.',
+    aboutText2: 'PRIZMAA ist kein Datingdienst. Das Kulturportal hilft dabei, Orte zum Lernen, Gestalten, Mitmachen und Dazugehören zu entdecken.',
+    collaboration: 'Über Zusammenarbeit sprechen',
+    footerLine: 'ÜBER IDENTITÄT HINAUS. HIN ZU NEUEN MÖGLICHKEITEN.',
+    footerRights: '© 2026 PRIZMAA · KULTUR & COMMUNITY',
+    languageLabel: 'Sprache wählen',
+    cards: {
+      lambda: { title: 'Lambda Queeres Jugendzentrum', place: 'Berlin · 14–21 Jahre', detail: 'Offener Treff für queere Jugendliche und junge Erwachsene mit Gruppen, kreativen Aktivitäten, Beratung und offenen Angeboten.' },
+      coc: { title: 'COC Amsterdam · Young & Out', place: 'Amsterdam · bis 18 Jahre', detail: 'Peer-Angebote und Treffen für junge LGBTQIA+-Menschen. Informationen zum nächsten Treffen stehen auf der offiziellen Seite.' },
+      ihlia: { title: 'IHLIA LGBTI Heritage', place: 'Amsterdam · Kultur & Archiv', detail: 'LGBTQIA+-Geschichte, öffentlicher Ausstellungsraum, Bücher, Archivbestände sowie Gespräche und Workshops.' },
+      track: { title: 'Track · Räume für junge Queers', place: 'Münsterland · inkl. Emsdetten', detail: 'Offene Treffs und Beratung für LGBTQIA+-junge Menschen bis 27 Jahre. Orte sind unter anderem Münster, Emsdetten, Greven und Lengerich.' },
+      pride: { title: 'Thessaloniki Pride', place: 'Thessaloniki · ganzjährig', detail: 'Organisation des jährlichen Pride sowie ganzjähriger Workshops, Schulungen, Ausstellungen und Kampagnen. Aktuelle Termine bitte offiziell prüfen.' },
+      spod: { title: 'SPoD · Suna Sözer Community Centre', place: 'Istanbul · Community-Angebote', detail: 'Community-getragene Workshops, Treffen und Unterstützungsangebote. Teilnahmebedingungen können variieren; bitte das aktuelle Programm prüfen.' },
+      kaos: { title: 'Kaos GL · Kultur & Bildung', place: 'Ankara · Aktivitäten in der Türkei', detail: 'Kulturforschung, Publikationen, Ausstellungen, Medienprojekte und Menschenrechtsbildung einer LGBTQIA+-Organisation aus Ankara.' },
+    },
+  },
+  tr: {
+    announcement: 'QUEER KÜLTÜR VE TOPLULUK KEŞİF PORTALI',
+    topNote: 'BAĞIMSIZ · İNSAN ODAKLI · AVRUPA',
+    nav: ['Keşfet', 'Bölgeler', 'Hakkında'],
+    cta: 'Rehberi keşfet',
+    heroEyebrow: 'KENDİ İNSANLARINI VE KÜLTÜRÜNÜ KEŞFET',
+    heroTitle: 'Queer kültür.',
+    heroAccent: 'Birbirimize daha yakın.',
+    heroText: 'Avrupa ve Akdeniz genelinde bağımsız kültürü, kapsayıcı toplulukları, yaratıcı etkinlikleri ve fırsatları keşfet.',
+    explore: 'Portalını keşfet',
+    what: 'PRIZMAA nedir?',
+    safeNote: 'Kültür, aidiyet ve daha güvenli keşif için tasarlandı — flört veya eşleştirme hizmeti değil.',
+    artAlt: 'Birbirine bağlı kültürel toplulukları temsil eden soyut illüstrasyon',
+    core: 'KENDİ\nALANINI\nBUL',
+    artTags: ['KÜLTÜR', 'TOPLULUK', 'OLASILIKLAR'],
+    artCaption: 'Birbirine bağlı bir kültür evreni',
+    statsLabel: 'Portalın odak alanları',
+    stats: ['Kültürü keşfet', 'Topluluğunu bul', 'Fırsatları keşfet', 'Algoritmalar değil, fikirler'],
+    regionEyebrow: 'BÖLGEYE GÖRE KEŞFET',
+    regionTitle: 'Daha geniş bir dünya,',
+    regionAccent: 'sana daha yakın.',
+    regionIntro: 'PRIZMAA, queer kültür ve topluluklar için bölgesel bir rehber olarak gelişiyor. Bunlar başlangıç bölgeleridir; doğrulanmış mekân konumları değildir.',
+    mapAlt: 'Coğrafi olmayan soyut ağ illüstrasyonu',
+    mapNote: 'KONSEPT AĞI · ÖLÇEKLİ DEĞİL',
+    regionList: 'BÖLGESEL BAŞLANGIÇ NOKTALARI',
+    areaCount: '05 BÖLGE',
+    regionDisclaimer: 'Bölgeler editoryal odak alanlarıdır. Belirli kurum ve mekânlar yalnızca doğrulandıktan sonra eklenecektir.',
+    directoryEyebrow: 'PRIZMAA REHBERİ',
+    directoryTitle: 'Sana ilham',
+    directoryAccent: 'verenleri bul.',
+    directoryIntro: 'Kültür, topluluk ve yaratıcı yaşam için özenle düzenlenmiş bir keşif başlangıcı.',
+    categories: { All: 'Tümü', Culture: 'Kültür', Community: 'Topluluk', Wellbeing: 'İyi oluş', Events: 'Etkinlikler', Opportunities: 'Fırsatlar' },
+    searchPlaceholder: 'Konu, tema veya yer ara...',
+    searchLabel: 'Rehberde ara',
+    searchKey: 'ARA',
+    sourceLabel: 'RESMÎ KAYNAK',
+    officialSite: 'Resmî site',
+    noResults: 'Aramana uygun kayıt bulunamadı. Başka bir kelime dene veya “Tümü”nü seç.',
+    checkedTitle: 'Aralık 2026 · Resmî kaynaklar kontrol edildi.',
+    checkedText: 'Bağlantılar kuruluşların kendi sitelerine gider. Açılış saatleri, programlar ve yaş koşulları değişebilir; katılmadan önce bilgileri doğrudan kuruluşla doğrula. Kayıtlar bilgilendirme amaçlıdır, onay anlamına gelmez.',
+    aboutEyebrow: 'PRIZMAA’NIN ARKASINDAKİ FİKİR',
+    aboutTitle: 'Daha fazla görünürlük.',
+    aboutAccent: 'Daha fazla olasılık.',
+    aboutText1: 'PRIZMAA; bağımsız queer kültürü, yaratıcı üretimi, topluluk kuruluşlarını ve fırsatları tek bir keşif deneyiminde buluşturur.',
+    aboutText2: 'PRIZMAA bir flört hizmeti değildir. Öğrenmek, üretmek, katılmak ve ait hissetmek için kültürel alanları keşfetmeye yardımcı olan bir portaldır.',
+    collaboration: 'İş birliğini konuşalım',
+    footerLine: 'KİMLİĞİN ÖTESİNDE. YENİ OLASILIKLARA DOĞRU.',
+    footerRights: '© 2026 PRIZMAA · KÜLTÜR VE TOPLULUK',
+    languageLabel: 'Dil seç',
+    cards: {
+      lambda: { title: 'Lambda Queeres Jugendzentrum', place: 'Berlin · 14–21 yaş', detail: 'Queer gençler ve genç yetişkinler için açık gençlik merkezi; buluşmalar, gruplar, yaratıcı etkinlikler ve danışmanlık sunar.' },
+      coc: { title: 'COC Amsterdam · Young & Out', place: 'Amsterdam · 18 yaşına kadar', detail: 'LGBTQIA+ gençler için akran öncülüğünde buluşmalar. Bir sonraki etkinliğin ayrıntılarını resmî sayfadan kontrol et.' },
+      ihlia: { title: 'IHLIA LGBTI Heritage', place: 'Amsterdam · kültür ve arşiv', detail: 'LGBTQIA+ tarihi, halka açık sergi alanı, kitaplar, arşivler, söyleşiler ve atölyeler.' },
+      track: { title: 'Track · Räume für junge Queers', place: 'Münsterland · Emsdetten dahil', detail: '27 yaşına kadar LGBTQIA+ gençler için buluşma ve danışmanlık. Münster, Emsdetten, Greven ve Lengerich’te noktaları bulunur.' },
+      pride: { title: 'Thessaloniki Pride', place: 'Selanik · yıl boyunca', detail: 'Yıllık Pride etkinliğinin yanı sıra yıl boyunca atölyeler, eğitimler, sergiler ve kampanyalar düzenleyen topluluk kuruluşu. Güncel tarihleri resmî sayfadan kontrol et.' },
+      spod: { title: 'SPoD · Suna Sözer Topluluk Merkezi', place: 'İstanbul · topluluk programı', detail: 'Topluluk odaklı atölyeler, buluşmalar ve destek çalışmaları. Katılım koşulları değişebilir; güncel programı doğrudan kontrol et.' },
+      kaos: { title: 'Kaos GL · Kültür ve Eğitim', place: 'Ankara · Türkiye genelinde çalışmalar', detail: 'Ankara merkezli LGBTQIA+ kuruluşunun kültür araştırmaları, yayınları, sergileri, medya projeleri ve insan hakları eğitimleri.' },
+    },
+  },
+} as const;
 
 const filters: Section[] = ['All', 'Culture', 'Community', 'Wellbeing', 'Events', 'Opportunities'];
 
 export default function Home() {
+  const [locale, setLocale] = useState<Locale>('en');
   const [active, setActive] = useState<Section>('All');
   const [query, setQuery] = useState('');
+  const t = copy[locale];
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
   const visible = useMemo(() => entries.filter((entry) => {
     const matchesType = active === 'All' || entry.type === active;
-    const haystack = `${entry.title} ${entry.detail} ${entry.place} ${entry.type}`.toLowerCase();
+    const card = t.cards[entry.id];
+    const haystack = (card.title + ' ' + card.detail + ' ' + card.place + ' ' + t.categories[entry.type]).toLowerCase();
     return matchesType && haystack.includes(query.toLowerCase().trim());
-  }), [active, query]);
+  }), [active, query, t]);
 
   return (
     <main className="site-shell">
-      <div className="announcement"><span className="live-dot" /> THE CULTURE & COMMUNITY DISCOVERY PORTAL <span className="announcement-right">INDEPENDENT · HUMAN-CENTRED · EUROPEAN</span></div>
+      <div className="announcement"><span className="live-dot" /> {t.announcement} <span className="announcement-right">{t.topNote}</span></div>
       <header className="topbar">
         <a className="brand" href="#" aria-label="PRIZMAA home"><span className="brand-mark">P</span><span>PRIZMAA<span className="brand-dot">.</span></span></a>
         <nav className="nav-links" aria-label="Main navigation">
-          <a href="#discover">Discover</a><a href="#regions">Regions</a><a href="#about">About</a>
+          <a href="#discover">{t.nav[0]}</a><a href="#regions">{t.nav[1]}</a><a href="#about">{t.nav[2]}</a>
         </nav>
-        <a className="header-cta" href="#directory">Explore directory <span>↗</span></a>
+        <div className="topbar-actions">
+          <div className="language-switch" role="group" aria-label={t.languageLabel}>
+            {(['en', 'de', 'tr'] as Locale[]).map((language) => <button key={language} type="button" className={locale === language ? 'language-button active' : 'language-button'} aria-pressed={locale === language} onClick={() => setLocale(language)}>{language.toUpperCase()}</button>)}
+          </div>
+          <a className="header-cta" href="#directory">{t.cta} <span>↗</span></a>
+        </div>
       </header>
 
       <section className="hero">
         <div className="hero-copy">
-          <div className="eyebrow"><span className="eyebrow-line" /> A PLACE TO FIND YOUR PEOPLE & YOUR CULTURE</div>
-          <h1>Queer culture.<br /><em>Closer together.</em></h1>
-          <p className="hero-lede">Discover independent culture, welcoming communities, creative events and opportunities across Europe and the Mediterranean.</p>
-          <div className="hero-actions"><a className="button-primary" href="#directory">Explore the portal <span>↗</span></a><a className="button-quiet" href="#about">What is PRIZMAA? <span>↓</span></a></div>
-          <div className="hero-footnote"><span className="tiny-star">✳</span> Built around culture, belonging and safer discovery — not dating or matchmaking.</div>
+          <div className="eyebrow"><span className="eyebrow-line" /> {t.heroEyebrow}</div>
+          <h1>{t.heroTitle}<br /><em>{t.heroAccent}</em></h1>
+          <p className="hero-lede">{t.heroText}</p>
+          <div className="hero-actions"><a className="button-primary" href="#directory">{t.explore} <span>↗</span></a><a className="button-quiet" href="#about">{t.what} <span>↓</span></a></div>
+          <div className="hero-footnote"><span className="tiny-star">✳</span> {t.safeNote}</div>
         </div>
-        <div className="hero-art" aria-label="Abstract illustration representing connected cultural communities">
+        <div className="hero-art" aria-label={t.artAlt}>
           <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" /><div className="art-orbit orbit-three" />
-          <div className="art-core"><span className="core-symbol">P</span><span className="core-label">FIND<br />YOUR<br />SPACE</span></div>
-          <span className="art-tag tag-one">CULTURE <b>✳</b></span><span className="art-tag tag-two">COMMUNITY <b>◎</b></span><span className="art-tag tag-three">POSSIBILITY <b>↗</b></span>
-          <span className="art-caption">A connected cultural universe</span>
+          <div className="art-core"><span className="core-symbol">P</span><span className="core-label">{t.core.split('\n').map((line) => <span key={line}>{line}<br /></span>)}</span></div>
+          <span className="art-tag tag-one">{t.artTags[0]} <b>✳</b></span><span className="art-tag tag-two">{t.artTags[1]} <b>◎</b></span><span className="art-tag tag-three">{t.artTags[2]} <b>↗</b></span>
+          <span className="art-caption">{t.artCaption}</span>
         </div>
       </section>
 
-      <section className="stats-strip" aria-label="Portal focus">
-        <div><strong>01</strong><span>Discover culture</span></div><div><strong>02</strong><span>Find community</span></div><div><strong>03</strong><span>Explore opportunities</span></div><div><strong>04</strong><span>Meet ideas, not algorithms</span></div>
+      <section className="stats-strip" aria-label={t.statsLabel}>
+        {t.stats.map((stat, index) => <div key={stat}><strong>0{index + 1}</strong><span>{stat}</span></div>)}
       </section>
 
       <section className="region-section" id="regions">
-        <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> EXPLORE BY REGION</div><h2>A wider world,<br /><em>within reach.</em></h2></div><p>PRIZMAA is being shaped as a regional guide to queer-friendly culture and community. These are starting points, not verified venue pins.</p></div>
+        <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> {t.regionEyebrow}</div><h2>{t.regionTitle}<br /><em>{t.regionAccent}</em></h2></div><p>{t.regionIntro}</p></div>
         <div className="region-board">
           <div className="region-map">
             <div className="map-grid" />
-            <svg className="map-lines" viewBox="0 0 700 360" role="img" aria-label="Abstract, non-geographic network illustration">
+            <svg className="map-lines" viewBox="0 0 700 360" role="img" aria-label={t.mapAlt}>
               <path d="M92 235 C170 80 275 90 340 166 S490 255 605 95" />
               <path d="M92 235 C210 300 290 280 340 166 S500 90 605 95" />
               <path d="M170 100 C260 145 280 220 420 255" />
@@ -125,40 +263,43 @@ export default function Home() {
               {[[92,235],[170,100],[340,166],[420,255],[605,95]].map(([x,y], i) => <g key={i}><circle cx={x} cy={y} r="15" className="map-halo" /><circle cx={x} cy={y} r="5" className="map-point" /></g>)}
             </svg>
             <span className="map-label label-berlin">BERLIN</span><span className="map-label label-amsterdam">AMSTERDAM</span><span className="map-label label-munster">MÜNSTERLAND</span><span className="map-label label-thess">THESSALONIKI</span><span className="map-label label-istanbul">ISTANBUL</span>
-            <div className="map-note">CONCEPT NETWORK · NOT TO SCALE</div>
+            <div className="map-note">{t.mapNote}</div>
           </div>
           <div className="region-list">
-            <div className="region-list-top"><span>REGIONAL STARTING POINTS</span><span>05 AREAS</span></div>
+            <div className="region-list-top"><span>{t.regionList}</span><span>{t.areaCount}</span></div>
             {['Berlin','Amsterdam','Münsterland','Thessaloniki','Istanbul'].map((city, i) => <div className="region-row" key={city}><span className="region-index">0{i+1}</span><strong>{city}</strong><span className="region-arrow">↗</span></div>)}
-            <p className="region-disclaimer">Regional hubs are editorial focus areas. Specific organisations and venues will only appear after verification.</p>
+            <p className="region-disclaimer">{t.regionDisclaimer}</p>
           </div>
         </div>
       </section>
 
       <section className="directory-section" id="discover">
-        <div className="section-heading directory-heading" id="directory"><div><div className="eyebrow"><span className="eyebrow-line" /> THE PRIZMAA DIRECTORY</div><h2>Find what <em>moves you.</em></h2></div><p>A carefully organised starting point for culture, connection and creative life.</p></div>
+        <div className="section-heading directory-heading" id="directory"><div><div className="eyebrow"><span className="eyebrow-line" /> {t.directoryEyebrow}</div><h2>{t.directoryTitle} <em>{t.directoryAccent}</em></h2></div><p>{t.directoryIntro}</p></div>
         <div className="directory-controls">
-          <div className="filter-tabs" role="group" aria-label="Filter directory">
-            {filters.map((filter) => <button key={filter} className={active === filter ? 'filter-tab active' : 'filter-tab'} onClick={() => setActive(filter)}>{filter}</button>)}
+          <div className="filter-tabs" role="group" aria-label={t.directoryEyebrow}>
+            {filters.map((filter) => <button key={filter} type="button" className={active === filter ? 'filter-tab active' : 'filter-tab'} aria-pressed={active === filter} onClick={() => setActive(filter)}>{t.categories[filter]}</button>)}
           </div>
-          <label className="search-box"><span>⌕</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search themes and topics..." aria-label="Search themes and topics" /><kbd>SEARCH</kbd></label>
+          <label className="search-box"><span>⌕</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchPlaceholder} aria-label={t.searchLabel} /><kbd>{t.searchKey}</kbd></label>
         </div>
         <div className="directory-grid">
-          {visible.map((entry) => <article className="directory-card" key={entry.title}>
-            <div className={`card-icon ${entry.tone}`}>{entry.icon}</div><div className="card-meta"><span>{entry.type.toUpperCase()}</span><span>OFFICIAL SOURCE</span></div>
-            <h3>{entry.title}</h3><p>{entry.detail}</p><div className="card-bottom"><span>{entry.place}</span><a className="card-source-link" href={entry.url} target="_blank" rel="noopener noreferrer">Official site ↗</a></div>
-          </article>)}
-          {visible.length === 0 && <div className="empty-state">No themes match that search. Try another word or choose “All”.</div>}
+          {visible.map((entry) => {
+            const card = t.cards[entry.id];
+            return <article className="directory-card" key={entry.id}>
+              <div className={'card-icon ' + entry.tone}>{entry.icon}</div><div className="card-meta"><span>{t.categories[entry.type].toUpperCase()}</span><span>{t.sourceLabel}</span></div>
+              <h3>{card.title}</h3><p>{card.detail}</p><div className="card-bottom"><span>{card.place}</span><a className="card-source-link" href={entry.url} target="_blank" rel="noopener noreferrer">{t.officialSite} ↗</a></div>
+            </article>;
+          })}
+          {visible.length === 0 && <div className="empty-state">{t.noResults}</div>}
         </div>
-        <div className="directory-note"><span className="note-icon">✳</span><p><strong>Checked against official sources · December 2026.</strong> These links lead to the organisations' own websites. Opening hours, programmes and age rules can change; confirm details with each organisation before attending. A listing is informational, not an endorsement.</p></div>
+        <div className="directory-note"><span className="note-icon">✳</span><p><strong>{t.checkedTitle}</strong> {t.checkedText}</p></div>
       </section>
 
       <section className="about-section" id="about">
-        <div className="about-stamp">P<span>✳</span></div><div><div className="eyebrow"><span className="eyebrow-line" /> THE IDEA BEHIND PRIZMAA</div><h2>More visibility.<br /><em>More possibility.</em></h2></div>
-        <div className="about-copy"><p>PRIZMAA brings independent queer culture, creative work, community organisations and opportunities into one thoughtful discovery experience.</p><p>It is not a dating service. It is a cultural portal designed to help people discover places to learn, create, participate and belong.</p><a href="#directory" className="text-link">Talk about a collaboration <span>↗</span></a></div>
+        <div className="about-stamp">P<span>✳</span></div><div><div className="eyebrow"><span className="eyebrow-line" /> {t.aboutEyebrow}</div><h2>{t.aboutTitle}<br /><em>{t.aboutAccent}</em></h2></div>
+        <div className="about-copy"><p>{t.aboutText1}</p><p>{t.aboutText2}</p><a href="#directory" className="text-link">{t.collaboration} <span>↗</span></a></div>
       </section>
 
-      <footer className="footer"><a className="brand footer-brand" href="#"><span className="brand-mark">P</span><span>PRIZMAA<span className="brand-dot">.</span></span></a><span>BEYOND IDENTITY. INTO POSSIBILITY.</span><span>© 2026 PRIZMAA · CULTURE & COMMUNITY</span></footer>
+      <footer className="footer"><a className="brand footer-brand" href="#"><span className="brand-mark">P</span><span>PRIZMAA<span className="brand-dot">.</span></span></a><span>{t.footerLine}</span><span>{t.footerRights}</span></footer>
     </main>
   );
 }
