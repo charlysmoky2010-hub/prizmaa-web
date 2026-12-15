@@ -5,12 +5,69 @@ import { useMemo, useState } from 'react';
 type Section = 'All' | 'Culture' | 'Community' | 'Wellbeing' | 'Events' | 'Opportunities';
 
 const entries = [
-  { title: 'Queer arts & exhibitions', type: 'Culture', place: 'Across Europe', detail: 'Independent exhibitions, film, photography and creative work.', icon: '✳', tone: 'violet' },
-  { title: 'Community organisations', type: 'Community', place: 'Local and regional', detail: 'Find non-dating community groups, peer networks and cultural spaces.', icon: '◎', tone: 'mint' },
-  { title: 'Wellbeing & support', type: 'Wellbeing', place: 'Verified resources only', detail: 'A future directory of trusted support and inclusion resources.', icon: '♡', tone: 'peach' },
-  { title: 'Workshops & gatherings', type: 'Events', place: 'Online and in person', detail: 'Creative workshops, talks, screenings and learning events.', icon: '✦', tone: 'blue' },
-  { title: 'Grants & open calls', type: 'Opportunities', place: 'Europe and Mediterranean', detail: 'Residencies, fellowships, commissions and funding calls.', icon: '↗', tone: 'gold' },
-  { title: 'Independent creators', type: 'Culture', place: 'Creator directory', detail: 'Artist portfolios, curators, makers and cultural projects.', icon: '⌘', tone: 'pink' },
+  {
+    title: 'Lambda Queeres Jugendzentrum',
+    type: 'Community',
+    place: 'Berlin · ages 14–21',
+    detail: 'Open youth centre for queer teens and young adults, with drop-ins, groups, creative activities and advice.',
+    icon: '◎',
+    tone: 'mint',
+    url: 'https://lambda-bb.de/projekte/queeres-jugendzentrum/',
+  },
+  {
+    title: 'COC Amsterdam · Young & Out',
+    type: 'Community',
+    place: 'Amsterdam · up to 18',
+    detail: 'Peer-led meetups for LGBTQIA+ young people, including those who are still figuring things out. Check the official page for the next gathering.',
+    icon: '✳',
+    tone: 'violet',
+    url: 'https://www.cocamsterdam.nl/en/thema/jong-en-out/',
+  },
+  {
+    title: 'IHLIA LGBTI Heritage',
+    type: 'Culture',
+    place: 'Amsterdam · culture & archives',
+    detail: 'LGBTQIA+ history, a public exhibition space, books, archives and a programme of talks and workshops.',
+    icon: '⌘',
+    tone: 'pink',
+    url: 'https://ihlia.nl/en/',
+  },
+  {
+    title: 'Track · Räume für junge Queers',
+    type: 'Community',
+    place: 'Münsterland · incl. Emsdetten',
+    detail: 'Youth drop-ins and advice for LGBTQIA+ young people up to 27. Current locations include Münster, Emsdetten, Greven and Lengerich.',
+    icon: '◎',
+    tone: 'mint',
+    url: 'https://www.vse-nrw.de/der-vse/vse-muensterland/einrichtungen/muenster/track/',
+  },
+  {
+    title: 'Thessaloniki Pride',
+    type: 'Events',
+    place: 'Thessaloniki · year-round',
+    detail: 'Community organisation behind the annual Pride and year-round workshops, training, exhibitions and campaigns. Check the official page for current dates.',
+    icon: '✦',
+    tone: 'blue',
+    url: 'https://thessalonikipride.com/the-organization/?lang=en',
+  },
+  {
+    title: 'SPoD · Suna Sözer Community Centre',
+    type: 'Wellbeing',
+    place: 'Istanbul · community programme',
+    detail: 'Community-led workshops, gatherings and support work. Activity eligibility and participation conditions vary, so check the current programme directly.',
+    icon: '♡',
+    tone: 'peach',
+    url: 'https://spod.org.tr/suna-sozer-topluluk-merkezi-kapilarini-aciyor/',
+  },
+  {
+    title: 'Kaos GL · Culture & Education',
+    type: 'Culture',
+    place: 'Ankara · Türkiye-wide work',
+    detail: 'Cultural studies, publications, exhibitions, media projects and human-rights education from an LGBTQIA+ organisation based in Ankara.',
+    icon: '↗',
+    tone: 'gold',
+    url: 'https://kaosgldernegi.org/en/',
+  },
 ] as const;
 
 const filters: Section[] = ['All', 'Culture', 'Community', 'Wellbeing', 'Events', 'Opportunities'];
@@ -88,12 +145,12 @@ export default function Home() {
         </div>
         <div className="directory-grid">
           {visible.map((entry) => <article className="directory-card" key={entry.title}>
-            <div className={`card-icon ${entry.tone}`}>{entry.icon}</div><div className="card-meta"><span>{entry.type.toUpperCase()}</span><span>PRIZMAA GUIDE</span></div>
-            <h3>{entry.title}</h3><p>{entry.detail}</p><div className="card-bottom"><span>{entry.place}</span><span className="card-arrow">↗</span></div>
+            <div className={`card-icon ${entry.tone}`}>{entry.icon}</div><div className="card-meta"><span>{entry.type.toUpperCase()}</span><span>OFFICIAL SOURCE</span></div>
+            <h3>{entry.title}</h3><p>{entry.detail}</p><div className="card-bottom"><span>{entry.place}</span><a className="card-source-link" href={entry.url} target="_blank" rel="noopener noreferrer">Official site ↗</a></div>
           </article>)}
           {visible.length === 0 && <div className="empty-state">No themes match that search. Try another word or choose “All”.</div>}
         </div>
-        <div className="directory-note"><span className="note-icon">✳</span><p><strong>Quality before quantity.</strong> This directory is a designed foundation. Listings will be added only when their identity, relevance and public information can be checked.</p></div>
+        <div className="directory-note"><span className="note-icon">✳</span><p><strong>Checked against official sources · December 2026.</strong> These links lead to the organisations' own websites. Opening hours, programmes and age rules can change; confirm details with each organisation before attending. A listing is informational, not an endorsement.</p></div>
       </section>
 
       <section className="about-section" id="about">
