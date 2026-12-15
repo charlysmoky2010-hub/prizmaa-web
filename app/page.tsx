@@ -9,7 +9,7 @@ const entries = [
   { id: 'lambda', type: 'Community', icon: '◎', tone: 'mint', url: 'https://lambda-bb.de/projekte/queeres-jugendzentrum/' },
   { id: 'coc', type: 'Community', icon: '✳', tone: 'violet', url: 'https://www.cocamsterdam.nl/en/thema/jong-en-out/' },
   { id: 'ihlia', type: 'Culture', icon: '⌘', tone: 'pink', url: 'https://ihlia.nl/en/' },
-  { id: 'track', type: 'Community', icon: '◎', tone: 'mint', url: 'https://www.vse-nrw.de/der-vse/vse-muensterland/einrichtungen/muenster/track/' },
+  { id: 'track', type: 'Community', icon: '◎', tone: 'mint', url: 'https://www.queere-jugend-nrw.de/projekte/track-emsdetten' },
   { id: 'pride', type: 'Events', icon: '✦', tone: 'blue', url: 'https://thessalonikipride.com/the-organization/?lang=en' },
   { id: 'spod', type: 'Wellbeing', icon: '♡', tone: 'peach', url: 'https://spod.org.tr/suna-sozer-topluluk-merkezi-kapilarini-aciyor/' },
   { id: 'kaos', type: 'Culture', icon: '↗', tone: 'gold', url: 'https://kaosgldernegi.org/en/' },
@@ -37,7 +37,19 @@ const copy = {
     regionEyebrow: 'EXPLORE BY REGION',
     regionTitle: 'A wider world,',
     regionAccent: 'within reach.',
-    regionIntro: 'PRIZMAA is being shaped as a regional guide to queer-friendly culture and community. These are starting points, not verified venue pins.',
+    regionIntro: 'PRIZMAA connects regional queer culture and community. Pins appear only where a public visitor address could be confirmed.',
+    mapTitle: 'VERIFIED VISITOR LOCATIONS',
+    mapIntro: 'Select a location to view its address on the map. Only public visitor addresses confirmed by the organisation or a trusted local listing are pinned.',
+    mapOpen: 'Open in Google Maps',
+    mapPoints: 'CONFIRMED ADDRESSES',
+    mapDisclaimer: 'Five public visitor locations are pinned. SPoD and Kaos GL remain in the directory, but are not pinned because a public visitor address could not be confirmed. Programmes and meeting rooms can change; check directly before visiting.',
+    mapLocations: {
+      track: { title: 'Track Emsdetten · Queertreff', place: 'Rheiner Straße 28 · Emsdetten' },
+      lambda: { title: 'Lambda Queeres Jugendzentrum', place: 'Sonnenburger Straße 69 · Berlin' },
+      coc: { title: 'COC Amsterdam · Young & Out', place: 'Corantijnstraat 25 · Amsterdam' },
+      ihlia: { title: 'IHLIA LGBTI Heritage', place: 'Oosterdokskade 143 · Amsterdam' },
+      pride: { title: 'Thessaloniki Pride', place: 'Afentouli 7 · Thessaloniki' },
+    },
     mapAlt: 'Abstract, non-geographic network illustration',
     mapNote: 'CONCEPT NETWORK · NOT TO SCALE',
     regionList: 'REGIONAL STARTING POINTS',
@@ -69,7 +81,7 @@ const copy = {
       lambda: { title: 'Lambda Queeres Jugendzentrum', place: 'Berlin · ages 14–21', detail: 'Open youth centre for queer teens and young adults, with drop-ins, groups, creative activities and advice.' },
       coc: { title: 'COC Amsterdam · Young & Out', place: 'Amsterdam · up to 18', detail: 'Peer-led meetups for LGBTQIA+ young people. Check the official page for details about the next gathering.' },
       ihlia: { title: 'IHLIA LGBTI Heritage', place: 'Amsterdam · culture & archives', detail: 'LGBTQIA+ history, a public exhibition space, books, archives and a programme of talks and workshops.' },
-      track: { title: 'Track · Räume für junge Queers', place: 'Münsterland · incl. Emsdetten', detail: 'Youth drop-ins and advice for LGBTQIA+ young people up to 27. Locations include Münster, Emsdetten, Greven and Lengerich.' },
+      track: { title: 'Track Emsdetten · Queertreff', place: 'Emsdetten · ages 14–25', detail: 'A queer youth meet-up at Albert-Heitjans-Haus. Published schedule: the 2nd and 4th Wednesday of each month, 17:00–20:00; check for changes before visiting.' },
       pride: { title: 'Thessaloniki Pride', place: 'Thessaloniki · year-round', detail: 'Community organisation behind the annual Pride and year-round workshops, training, exhibitions and campaigns. Check the official page for current dates.' },
       spod: { title: 'SPoD · Suna Sözer Community Centre', place: 'Istanbul · community programme', detail: 'Community-led workshops, gatherings and support work. Participation conditions vary; check the current programme directly.' },
       kaos: { title: 'Kaos GL · Culture & Education', place: 'Ankara · Türkiye-wide work', detail: 'Cultural studies, publications, exhibitions, media projects and human-rights education from an LGBTQIA+ organisation based in Ankara.' },
@@ -96,7 +108,19 @@ const copy = {
     regionEyebrow: 'NACH REGION ENTDECKEN',
     regionTitle: 'Eine größere Welt,',
     regionAccent: 'ganz nah.',
-    regionIntro: 'PRIZMAA entwickelt sich zu einem regionalen Wegweiser für queere Kultur und Community. Dies sind Ausgangspunkte, keine geprüften Veranstaltungsorte auf einer Karte.',
+    regionIntro: 'PRIZMAA verbindet regionale queere Kultur und Community. Markierungen erscheinen nur dort, wo eine öffentliche Besuchsadresse bestätigt werden konnte.',
+    mapTitle: 'GEPRÜFTE BESUCHSADRESSEN',
+    mapIntro: 'Wähle einen Ort aus, um seine Adresse auf der Karte zu sehen. Markiert sind nur öffentlich zugängliche Besuchsadressen, die anhand offizieller oder verlässlicher lokaler Quellen geprüft wurden.',
+    mapOpen: 'In Google Maps öffnen',
+    mapPoints: 'BESTÄTIGTE ADRESSEN',
+    mapDisclaimer: 'Fünf öffentlich angegebene Besuchsorte sind markiert. SPoD und Kaos GL bleiben im Verzeichnis, werden aber nicht auf der Karte markiert, da keine öffentliche Besuchsadresse bestätigt werden konnte. Programme und Treffpunkte können sich ändern; bitte vor einem Besuch direkt prüfen.',
+    mapLocations: {
+      track: { title: 'Track Emsdetten · Queertreff', place: 'Rheiner Straße 28 · Emsdetten' },
+      lambda: { title: 'Lambda Queeres Jugendzentrum', place: 'Sonnenburger Straße 69 · Berlin' },
+      coc: { title: 'COC Amsterdam · Young & Out', place: 'Corantijnstraat 25 · Amsterdam' },
+      ihlia: { title: 'IHLIA LGBTI Heritage', place: 'Oosterdokskade 143 · Amsterdam' },
+      pride: { title: 'Thessaloniki Pride', place: 'Afentouli 7 · Thessaloniki' },
+    },
     mapAlt: 'Abstrakte, nicht geografische Netzwerkillustration',
     mapNote: 'KONZEPTNETZWERK · NICHT MASSSTABSGETREU',
     regionList: 'REGIONALE AUSGANGSPUNKTE',
@@ -128,7 +152,7 @@ const copy = {
       lambda: { title: 'Lambda Queeres Jugendzentrum', place: 'Berlin · 14–21 Jahre', detail: 'Offener Treff für queere Jugendliche und junge Erwachsene mit Gruppen, kreativen Aktivitäten, Beratung und offenen Angeboten.' },
       coc: { title: 'COC Amsterdam · Young & Out', place: 'Amsterdam · bis 18 Jahre', detail: 'Peer-Angebote und Treffen für junge LGBTQIA+-Menschen. Informationen zum nächsten Treffen stehen auf der offiziellen Seite.' },
       ihlia: { title: 'IHLIA LGBTI Heritage', place: 'Amsterdam · Kultur & Archiv', detail: 'LGBTQIA+-Geschichte, öffentlicher Ausstellungsraum, Bücher, Archivbestände sowie Gespräche und Workshops.' },
-      track: { title: 'Track · Räume für junge Queers', place: 'Münsterland · inkl. Emsdetten', detail: 'Offene Treffs und Beratung für LGBTQIA+-junge Menschen bis 27 Jahre. Orte sind unter anderem Münster, Emsdetten, Greven und Lengerich.' },
+      track: { title: 'Track Emsdetten · Queertreff', place: 'Emsdetten · 14–25 Jahre', detail: 'Ein queerer Jugendtreff im Albert-Heitjans-Haus. Veröffentlichter Rhythmus: jeden 2. und 4. Mittwoch im Monat von 17:00 bis 20:00 Uhr; bitte vor dem Besuch auf Änderungen prüfen.' },
       pride: { title: 'Thessaloniki Pride', place: 'Thessaloniki · ganzjährig', detail: 'Organisation des jährlichen Pride sowie ganzjähriger Workshops, Schulungen, Ausstellungen und Kampagnen. Aktuelle Termine bitte offiziell prüfen.' },
       spod: { title: 'SPoD · Suna Sözer Community Centre', place: 'Istanbul · Community-Angebote', detail: 'Community-getragene Workshops, Treffen und Unterstützungsangebote. Teilnahmebedingungen können variieren; bitte das aktuelle Programm prüfen.' },
       kaos: { title: 'Kaos GL · Kultur & Bildung', place: 'Ankara · Aktivitäten in der Türkei', detail: 'Kulturforschung, Publikationen, Ausstellungen, Medienprojekte und Menschenrechtsbildung einer LGBTQIA+-Organisation aus Ankara.' },
@@ -155,7 +179,19 @@ const copy = {
     regionEyebrow: 'BÖLGEYE GÖRE KEŞFET',
     regionTitle: 'Daha geniş bir dünya,',
     regionAccent: 'sana daha yakın.',
-    regionIntro: 'PRIZMAA, queer kültür ve topluluklar için bölgesel bir rehber olarak gelişiyor. Bunlar başlangıç bölgeleridir; doğrulanmış mekân konumları değildir.',
+    regionIntro: 'PRIZMAA, bölgesel queer kültür ve toplulukları bir araya getirir. Haritada yalnızca halka açık ziyaret adresi doğrulanabilen yerler işaretlenir.',
+    mapTitle: 'DOĞRULANMIŞ ZİYARET ADRESLERİ',
+    mapIntro: 'Haritada adresini görmek için bir konum seç. Yalnızca kuruluşun veya güvenilir yerel bir kaynağın doğruladığı halka açık ziyaret adresleri işaretlidir.',
+    mapOpen: 'Google Haritalar’da aç',
+    mapPoints: 'DOĞRULANMIŞ ADRESLER',
+    mapDisclaimer: 'Haritada halka açık beş ziyaret adresi işaretlidir. SPoD ve Kaos GL rehberde yer almaya devam ediyor; ancak halka açık ziyaret adresleri doğrulanamadığı için haritada işaretlenmedi. Programlar ve buluşma yerleri değişebilir; gitmeden önce doğrudan kontrol et.',
+    mapLocations: {
+      track: { title: 'Track Emsdetten · Queertreff', place: 'Rheiner Straße 28 · Emsdetten' },
+      lambda: { title: 'Lambda Queeres Jugendzentrum', place: 'Sonnenburger Straße 69 · Berlin' },
+      coc: { title: 'COC Amsterdam · Young & Out', place: 'Corantijnstraat 25 · Amsterdam' },
+      ihlia: { title: 'IHLIA LGBTI Heritage', place: 'Oosterdokskade 143 · Amsterdam' },
+      pride: { title: 'Thessaloniki Pride', place: 'Afentouli 7 · Selanik' },
+    },
     mapAlt: 'Coğrafi olmayan soyut ağ illüstrasyonu',
     mapNote: 'KONSEPT AĞI · ÖLÇEKLİ DEĞİL',
     regionList: 'BÖLGESEL BAŞLANGIÇ NOKTALARI',
@@ -187,7 +223,7 @@ const copy = {
       lambda: { title: 'Lambda Queeres Jugendzentrum', place: 'Berlin · 14–21 yaş', detail: 'Queer gençler ve genç yetişkinler için açık gençlik merkezi; buluşmalar, gruplar, yaratıcı etkinlikler ve danışmanlık sunar.' },
       coc: { title: 'COC Amsterdam · Young & Out', place: 'Amsterdam · 18 yaşına kadar', detail: 'LGBTQIA+ gençler için akran öncülüğünde buluşmalar. Bir sonraki etkinliğin ayrıntılarını resmî sayfadan kontrol et.' },
       ihlia: { title: 'IHLIA LGBTI Heritage', place: 'Amsterdam · kültür ve arşiv', detail: 'LGBTQIA+ tarihi, halka açık sergi alanı, kitaplar, arşivler, söyleşiler ve atölyeler.' },
-      track: { title: 'Track · Räume für junge Queers', place: 'Münsterland · Emsdetten dahil', detail: '27 yaşına kadar LGBTQIA+ gençler için buluşma ve danışmanlık. Münster, Emsdetten, Greven ve Lengerich’te noktaları bulunur.' },
+      track: { title: 'Track Emsdetten · Queertreff', place: 'Emsdetten · 14–25 yaş', detail: 'Albert-Heitjans-Haus’ta 14–25 yaş arası gençler için queer buluşması. Yayımlanan program: her ayın 2. ve 4. çarşambası 17.00–20.00; gitmeden önce değişiklikleri kontrol et.' },
       pride: { title: 'Thessaloniki Pride', place: 'Selanik · yıl boyunca', detail: 'Yıllık Pride etkinliğinin yanı sıra yıl boyunca atölyeler, eğitimler, sergiler ve kampanyalar düzenleyen topluluk kuruluşu. Güncel tarihleri resmî sayfadan kontrol et.' },
       spod: { title: 'SPoD · Suna Sözer Topluluk Merkezi', place: 'İstanbul · topluluk programı', detail: 'Topluluk odaklı atölyeler, buluşmalar ve destek çalışmaları. Katılım koşulları değişebilir; güncel programı doğrudan kontrol et.' },
       kaos: { title: 'Kaos GL · Kültür ve Eğitim', place: 'Ankara · Türkiye genelinde çalışmalar', detail: 'Ankara merkezli LGBTQIA+ kuruluşunun kültür araştırmaları, yayınları, sergileri, medya projeleri ve insan hakları eğitimleri.' },
@@ -197,15 +233,48 @@ const copy = {
 
 const filters: Section[] = ['All', 'Culture', 'Community', 'Wellbeing', 'Events', 'Opportunities'];
 
+const mapLocations = [
+  { id: 'track', address: 'Albert-Heitjans-Haus, Rheiner Straße 28, 48282 Emsdetten, Germany', url: 'https://www.queere-jugend-nrw.de/projekte/track-emsdetten' },
+  { id: 'lambda', address: 'Sonnenburger Straße 69, 10437 Berlin, Germany', url: 'https://lambda-bb.de/ueber-lambda-bb/kontakt/' },
+  { id: 'coc', address: 'Corantijn Community Center, Corantijnstraat 25, 1058 DB Amsterdam, Netherlands', url: 'https://www.cocamsterdam.nl/en/thema/jong-en-out/' },
+  { id: 'ihlia', address: 'OBA Oosterdok, Oosterdokskade 143, 1011 DL Amsterdam, Netherlands', url: 'https://ihlia.nl/en/about-us/contact/' },
+  { id: 'pride', address: 'Afentouli 7, 54630 Thessaloniki, Greece', url: 'https://thessalonikipride.com/contact/?lang=en' },
+] as const;
+type MapLocationId = typeof mapLocations[number]['id'];
+
+
 export default function Home() {
   const [locale, setLocale] = useState<Locale>('en');
+  const [localeReady, setLocaleReady] = useState(false);
   const [active, setActive] = useState<Section>('All');
   const [query, setQuery] = useState('');
+  const [selectedMap, setSelectedMap] = useState<MapLocationId>('track');
   const t = copy[locale];
 
   useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('prizmaa-language');
+      if (saved === 'en' || saved === 'de' || saved === 'tr') setLocale(saved);
+    } catch {
+      // The portal still works when browser storage is unavailable.
+    }
+    setLocaleReady(true);
+  }, []);
+
+  useEffect(() => {
     document.documentElement.lang = locale;
-  }, [locale]);
+    if (localeReady) {
+      try {
+        window.localStorage.setItem('prizmaa-language', locale);
+      } catch {
+        // Language selection remains available for the current visit.
+      }
+    }
+  }, [locale, localeReady]);
+
+  const activeMap = mapLocations.find((location) => location.id === selectedMap) ?? mapLocations[0];
+  const mapEmbedUrl = 'https://maps.google.com/maps?q=' + encodeURIComponent(activeMap.address) + '&output=embed';
+  const mapOpenUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(activeMap.address);
 
   const visible = useMemo(() => entries.filter((entry) => {
     const matchesType = active === 'All' || entry.type === active;
@@ -252,23 +321,41 @@ export default function Home() {
 
       <section className="region-section" id="regions">
         <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> {t.regionEyebrow}</div><h2>{t.regionTitle}<br /><em>{t.regionAccent}</em></h2></div><p>{t.regionIntro}</p></div>
-        <div className="region-board">
-          <div className="region-map">
-            <div className="map-grid" />
-            <svg className="map-lines" viewBox="0 0 700 360" role="img" aria-label={t.mapAlt}>
-              <path d="M92 235 C170 80 275 90 340 166 S490 255 605 95" />
-              <path d="M92 235 C210 300 290 280 340 166 S500 90 605 95" />
-              <path d="M170 100 C260 145 280 220 420 255" />
-              <path d="M340 166 L420 255 L605 95" />
-              {[[92,235],[170,100],[340,166],[420,255],[605,95]].map(([x,y], i) => <g key={i}><circle cx={x} cy={y} r="15" className="map-halo" /><circle cx={x} cy={y} r="5" className="map-point" /></g>)}
-            </svg>
-            <span className="map-label label-berlin">BERLIN</span><span className="map-label label-amsterdam">AMSTERDAM</span><span className="map-label label-munster">MÜNSTERLAND</span><span className="map-label label-thess">THESSALONIKI</span><span className="map-label label-istanbul">ISTANBUL</span>
-            <div className="map-note">{t.mapNote}</div>
+        <div className="region-board real-map-board">
+          <div className="live-map-panel">
+            <div className="map-panel-heading">
+              <span>{t.mapTitle}</span>
+              <a href={mapOpenUrl} target="_blank" rel="noopener noreferrer">{t.mapOpen} ↗</a>
+            </div>
+            <iframe
+              className="map-embed"
+              src={mapEmbedUrl}
+              title={t.mapLocations[selectedMap].title + ' — map'}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+            <p className="map-panel-note">{t.mapIntro}</p>
           </div>
           <div className="region-list">
-            <div className="region-list-top"><span>{t.regionList}</span><span>{t.areaCount}</span></div>
-            {['Berlin','Amsterdam','Münsterland','Thessaloniki','Istanbul'].map((city, i) => <div className="region-row" key={city}><span className="region-index">0{i+1}</span><strong>{city}</strong><span className="region-arrow">↗</span></div>)}
-            <p className="region-disclaimer">{t.regionDisclaimer}</p>
+            <div className="region-list-top"><span>{t.mapPoints}</span><span>05</span></div>
+            {mapLocations.map((location, index) => (
+              <button
+                className={selectedMap === location.id ? 'region-row map-location-row selected' : 'region-row map-location-row'}
+                type="button"
+                key={location.id}
+                aria-pressed={selectedMap === location.id}
+                onClick={() => setSelectedMap(location.id)}
+              >
+                <span className="region-index">0{index + 1}</span>
+                <span className="map-location-copy">
+                  <strong>{t.mapLocations[location.id].title}</strong>
+                  <small>{t.mapLocations[location.id].place}</small>
+                </span>
+                <span className="region-arrow">↗</span>
+              </button>
+            ))}
+            <p className="region-disclaimer">{t.mapDisclaimer}</p>
           </div>
         </div>
       </section>
