@@ -362,7 +362,7 @@ export default function Home() {
             <p className="map-panel-note">{t.mapIntro}</p>
           </div>
           <div className="region-list">
-            <div className="region-list-top"><span>{t.mapPoints}</span><span>05</span></div>
+            <div className="region-list-top"><span>{t.mapPoints}</span><span>08</span></div>
             {mapLocations.map((location, index) => (
               <button
                 className={selectedMap === location.id ? 'region-row map-location-row selected' : 'region-row map-location-row'}
