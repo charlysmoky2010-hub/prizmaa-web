@@ -98,7 +98,7 @@ export default function Home() {
 
       <section className="about-section" id="about">
         <div className="about-stamp">P<span>✳</span></div><div><div className="eyebrow"><span className="eyebrow-line" /> THE IDEA BEHIND PRIZMAA</div><h2>More visibility.<br /><em>More possibility.</em></h2></div>
-        <div className="about-copy"><p>PRIZMAA brings independent queer culture, creative work, community organisations and opportunities into one thoughtful discovery experience.</p><p>It is not a dating service. It is a cultural portal designed to help people discover places to learn, create, participate and belong.</p><a href="mailto:hello@prizmaa.org" className="text-link">Talk about a collaboration <span>↗</span></a></div>
+        <div className="about-copy"><p>PRIZMAA brings independent queer culture, creative work, community organisations and opportunities into one thoughtful discovery experience.</p><p>It is not a dating service. It is a cultural portal designed to help people discover places to learn, create, participate and belong.</p><a href="#directory" className="text-link">Talk about a collaboration <span>↗</span></a></div>
       </section>
 
       <footer className="footer"><a className="brand footer-brand" href="#"><span className="brand-mark">P</span><span>PRIZMAA<span className="brand-dot">.</span></span></a><span>BEYOND IDENTITY. INTO POSSIBILITY.</span><span>© 2026 PRIZMAA · CULTURE & COMMUNITY</span></footer>
