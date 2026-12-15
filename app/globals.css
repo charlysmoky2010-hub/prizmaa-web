@@ -50,3 +50,20 @@ button,input{font:inherit}
 .language-button.active{background:var(--ink);color:#fff}
 .language-button:focus-visible,.filter-tab:focus-visible,.card-source-link:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
 @media(max-width:600px){.topbar-actions{gap:7px}.language-switch{gap:1px;padding:2px}.language-button{padding:7px 6px;font-size:8px}.header-cta{font-size:9px;padding:9px 10px}.header-cta span{margin-left:5px}}
+
+
+/* Verified-address map */
+.real-map-board{grid-template-columns:1.45fr .9fr;min-height:490px}
+.live-map-panel{min-width:0;min-height:490px;display:flex;flex-direction:column;background:#f0ede7}
+.map-panel-heading{min-height:52px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#201b32;color:#e9e3f2;font:9px 'DM Mono',monospace;letter-spacing:1px}
+.map-panel-heading a{color:var(--lime);font-size:9px;white-space:nowrap;letter-spacing:.2px;text-decoration:underline;text-underline-offset:3px}
+.map-embed{display:block;flex:1;width:100%;min-height:390px;border:0;background:#e8e4dc}
+.map-panel-note{padding:12px 16px;background:#f4f1eb;color:#777184;font-size:10px;line-height:1.6}
+button.map-location-row{width:100%;border:0;border-bottom:1px solid #ffffff18;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.map-location-row.selected{background:#ffffff13;border-radius:4px;padding-left:9px;padding-right:9px}
+.map-location-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.map-location-copy strong{font-size:12px;font-weight:600;line-height:1.35}
+.map-location-copy small{color:#b9b0ca;font-size:9px;line-height:1.35}
+.map-location-row:focus-visible{outline:2px solid var(--lime);outline-offset:-3px}
+@media(max-width:900px){.real-map-board{grid-template-columns:1fr}.live-map-panel{min-height:440px}.map-embed{min-height:340px}}
+@media(max-width:600px){.live-map-panel{min-height:370px}.map-embed{min-height:270px}.map-panel-heading{align-items:flex-start;flex-direction:column;gap:8px;padding:14px}.map-location-copy strong{font-size:11px}}
