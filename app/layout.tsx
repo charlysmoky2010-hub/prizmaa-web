@@ -1,25 +1,14 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "PRIZMAA — Beyond Identity. Into Possibility.",
-  description: "An independent digital ecosystem for queer culture, creativity, community, opportunity, and belonging across Germany, the Netherlands, the Mediterranean, and Türkiye.",
+  title: "PRIZMAA — Queer Culture & Community",
+  description: "Discover independent queer culture, welcoming communities, creative events and opportunities across Europe and the Mediterranean.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en">
       <body>{children}</body>
     </html>
   );
