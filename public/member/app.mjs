@@ -18,7 +18,11 @@ function reset() {
 async function api(path, options={}) {
   const headers = { "apikey": PUBLISHABLE, "content-type":"application/json" };
   if(state.token) headers.authorization="Bearer "+state.token;
-  const res = await fetch(BASE+path, { ...options,headers:{...headers,...(options.headers||{})},cache:"no-store",credentials:"omit",redirect:"error" });
+  let res;
+  try {
+    res = await fetch(BASE+path, { ...options,headers:{...headers,...(options.headers||{})},cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(12000) });
+  } catch { throw Error("SERVICE_UNAVAILABLE"); }
+  if(res.status===402 || res.status===429 || res.status>=500) throw Error("SERVICE_UNAVAILABLE");
   if(!res.ok) throw Error("REQUEST_REJECTED");
   if(res.status===204)return null;
   return res.json();
@@ -76,9 +80,9 @@ byId("sign-in").addEventListener("submit",async(e)=>{
     state.token=auth.access_token;
     form.elements.namedItem("password").value="";
     await loadPrivate();
-  } catch {
+  } catch (err) {
     reset();
-    notice(authStatus,"Sign-in could not be completed. Check your invitation, credentials and connection.",true);
+    notice(authStatus,err?.message==="SERVICE_UNAVAILABLE"?"Private membership service is temporarily unavailable. Please try again later.":"Sign-in could not be completed. Check your invitation and credentials.",true);
   } finally { btn.disabled=false; }
 });
 byId("profile-form").addEventListener("submit",async(e)=>{
