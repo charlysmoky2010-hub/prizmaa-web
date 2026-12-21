@@ -120,7 +120,7 @@ function simulatedMemberBrowser({approved=true, feedbackOffline=false, profileDe
     memberApproved,normalizeProfile,privateExport,
     normalizeFeedback:(area,rating,consent)=>({area,rating,consent}),
     document,window:{prompt:()=> "DELETE PROFILE",addEventListener(){}},
-    fetch:fetchMock,URL,JSON,Error,Blob,setTimeout,encodeURIComponent
+    fetch:fetchMock,URL,JSON,Error,Blob,setTimeout,encodeURIComponent,AbortSignal
   },{timeout:2500});
   return {
     node,requested,
