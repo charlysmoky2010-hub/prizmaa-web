@@ -71,7 +71,7 @@ test("consent UI and owner scoped feedback deletion exist",()=>{
  assert.ok(!app.includes("localStorage"));
 });
 
-function simulatedMemberBrowser({approved=true, feedbackOffline=false, profileDeletionWorks=true}={}) {
+function simulatedMemberBrowser({approved=true, feedbackOffline=false, profileDeletionWorks=true, authStatus=200, networkOffline=false}={}) {
   const handlers=new Map(), nodes=new Map();
   const fields={
     "sign-in":{email:{value:""},password:{value:""}},
@@ -103,7 +103,7 @@ function simulatedMemberBrowser({approved=true, feedbackOffline=false, profileDe
     const path=new URL(url).pathname,method=options.method||"GET";
     requested.push({path,method});
     const respond=(json,status=200)=>({ok:status>=200&&status<300,status,json:async()=>json});
-    if(path==="/auth/v1/token")return respond({access_token:"fake-in-memory-test-token"});
+    if(path==="/auth/v1/token"){ if(networkOffline)throw new TypeError("Network unavailable"); return respond(authStatus===200?{access_token:"fake-in-memory-test-token"}:null,authStatus); }
     if(path==="/auth/v1/user")return respond(user);
     if(path==="/rest/v1/prizmaa_private_members")
       return respond([{member_role:"tester",membership_state:approved?"active":"invited",adult_review_state:approved?"verified":"pending"}]);
@@ -164,4 +164,21 @@ test("profile deletion confirms owner-only readback before reporting success",as
   await browser.deleteProfile();
   assert.match(browser.node("profile-status").textContent,/profile was deleted/i);
   assert.equal(browser.node("profile-form").elements.namedItem("display_name").value,"");
+});
+
+test("membership outages fail closed without blaming credentials",async()=>{
+  for(const options of [{authStatus:402},{authStatus:429},{authStatus:503},{networkOffline:true}]){
+    const browser=simulatedMemberBrowser(options);
+    await browser.login();
+    assert.equal(browser.node("private-area").hidden,true);
+    assert.match(browser.node("auth-status").textContent,/service is temporarily unavailable/i);
+    assert.equal(browser.requested.length,1);
+  }
+});
+test("invalid credentials remain distinct from service outages",async()=>{
+  const browser=simulatedMemberBrowser({authStatus:401});
+  await browser.login();
+  assert.equal(browser.node("private-area").hidden,true);
+  assert.match(browser.node("auth-status").textContent,/invitation and credentials/i);
+  assert.equal(browser.requested.length,1);
 });
