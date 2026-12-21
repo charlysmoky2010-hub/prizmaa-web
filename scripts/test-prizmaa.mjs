@@ -187,10 +187,42 @@ try {
   assert(exportA.matches_count === 1, "Export contains matches count");
   assert(exportA.messages.length === 2, "Export contains complete chat history");
 
+  // A busy conversation must show the newest messages, including timestamp ties.
+  for (let i = 0; i < 101; i++) store.send(userA, userB, "burst-" + i);
+  const recent = store.chat(userB, userA);
+  assert(recent.length === 100 && recent.every((m,i) => m.body === "burst-" + (i+1)),
+    "Latest 100 messages arrive in send order");
+  assert(recent.every(m => m.read_at), "Returned incoming messages have read receipts");
+  assert(store.matches(userB)[0].unread_count === 1, "Offscreen message stays unread");
+  store.chat(userB, userA);
+  assert(store.matches(userB)[0].unread_count === 1, "Polling preserves offscreen unread messages");
+
+  const older = store.chat(userB,userA,recent[0].id);
+  assert(older.length === 3 && older.at(-1).body === "burst-0", "Older page excludes cursor without skipping messages");
+  assert(store.matches(userB)[0].unread_count === 0, "Opening the older page clears remaining receipts");
+  assert(store.chat(userB,userA,older[0].id).length === 0, "History ends at the first message");
+  let rejected = false;
+  try { store.chat(userB,userA,userD); } catch (e) { rejected = e.code === "INVALID_CURSOR"; }
+  assert(rejected, "Unknown cursor is rejected");
+
+  const expectNoChat = (a,b) => {
+    for (const action of [() => store.chat(a,b), () => store.send(a,b,"blocked")]) {
+      let denied = false;
+      try { action(); } catch (e) { denied = e.code === "MATCH_REQUIRED"; }
+      assert(denied, "Both reading and writing require current consent");
+    }
+  };
+  store.like(userB, userA);
+  expectNoChat(userA,userB);
+  expectNoChat(userB,userA);
+  assert(store.like(userB,userA).mutual, "Renewed mutual consent restores the match");
+
   // Test 11: Safety & Blocking
   store.block(userA, userB);
   assert(store.isMatch(userA, userB) === false, "Block immediately breaks mutual match");
 
+  expectNoChat(userB,userA);
+  expectNoChat(userA,userB);
   const discoverAfterBlock = store.people(userA);
   assert(!discoverAfterBlock.some(p => p.id === userB), "Blocked user immediately removed from discovery");
 

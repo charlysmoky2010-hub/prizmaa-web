@@ -60,7 +60,11 @@ export async function GET(request:NextRequest){
       })});
     }
     if(op==="matches")return response({ok:true,matches:matches(user)});
-    if(op==="chat")return response({ok:true,messages:chat(user,target(new URL(request.url).searchParams.get("with")))});
+    if(op==="chat"){
+      const params = new URL(request.url).searchParams;
+      const before = params.get("before");
+      return response({ok:true,messages:chat(user,target(params.get("with")),before === null ? undefined : target(before))});
+    }
     if(op==="export")return response({ok:true,export:exportData(user)});
     if(op==="who_liked_me")return response({ok:true,...whoLikedMe(user)});
     throw new ApiError(404,"UNKNOWN_OPERATION");

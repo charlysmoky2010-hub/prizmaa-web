@@ -159,12 +159,38 @@ export function matches(user:string){
   AND NOT EXISTS(SELECT 1 FROM blocks x WHERE (x.from_id=? AND x.to_id=m.id) OR (x.from_id=m.id AND x.to_id=?))
   ORDER BY b.created_at DESC LIMIT 50`).all(user,user,user,user);
 }
-export function chat(user:string,target:string){
-  if(!isMatch(user,target))throw new ApiError(403,"MATCH_REQUIRED");
-  db().prepare("UPDATE messages SET read_at=? WHERE to_id=? AND from_id=? AND read_at IS NULL").run(now(), user, target);
-  return db().prepare(`SELECT id,from_id,to_id,body,created_at,read_at FROM messages WHERE
-  (from_id=? AND to_id=?) OR (from_id=? AND to_id=?)
-  ORDER BY created_at ASC LIMIT 100`).all(user,target,target,user);
+export function chat(user:string,target:string,before?:string){
+  const conn = db();
+  conn.exec("BEGIN IMMEDIATE");
+  try {
+    if(!isMatch(user,target)) throw new ApiError(403,"MATCH_REQUIRED");
+    const pair = [user,target,target,user];
+    const thread = "((from_id=? AND to_id=?) OR (from_id=? AND to_id=?))";
+    const params: (string|number)[] = [...pair];
+    if (before !== undefined) {
+      const cursor = conn.prepare("SELECT rowid AS position FROM messages WHERE id=? AND "+thread)
+        .get(before,...pair);
+      if (!cursor) throw new ApiError(400,"INVALID_CURSOR");
+      params.push(Number(cursor.position));
+    }
+    // Use insertion order even when several messages share a timestamp.
+    const rows = conn.prepare(`SELECT id,from_id,to_id,body,created_at,read_at
+      FROM messages WHERE ${thread} ${before === undefined ? "" : "AND rowid < ?"}
+      ORDER BY rowid DESC LIMIT 100`).all(...params).reverse();
+    const unread = rows.filter(row => row.to_id === user && row.read_at === null);
+    if (unread.length) {
+      const stamp = now();
+      const slots = unread.map(() => "?").join(",");
+      conn.prepare(`UPDATE messages SET read_at=? WHERE to_id=? AND read_at IS NULL AND id IN (${slots})`)
+        .run(stamp,user,...unread.map(row => String(row.id)));
+      for (const row of unread) row.read_at = stamp;
+    }
+    conn.exec("COMMIT");
+    return rows;
+  } catch (error) {
+    conn.exec("ROLLBACK");
+    throw error;
+  }
 }
 export function send(user:string,target:string,input:unknown){
   if(!isMatch(user,target))throw new ApiError(403,"MATCH_REQUIRED");
