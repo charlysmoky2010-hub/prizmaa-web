@@ -200,17 +200,40 @@ export function send(user:string,target:string,input:unknown){
   db().prepare("INSERT INTO messages(id,from_id,to_id,body,created_at) VALUES (?,?,?,?,?)").run(id,user,target,body,now());
   return {id,body};
 }
-export function block(user:string,target:string){
-  if(!target||user===target||!db().prepare("SELECT 1 FROM members WHERE id=?").get(target))throw new ApiError(404,"TARGET_UNAVAILABLE");
+// These categories record a member's allegation. They do not determine guilt or suspend accounts.
+export const REPORT_REASONS = [
+  "Harassment","Fake profile","Underage concern","Non-consensual content","Other",
+  "Discrimination","Outing or threat of outing","Blackmail or extortion","Threats or stalking"
+] as const;
+function assertSafetyTarget(user:string,target:string){
+  if(!user||!target||user===target||!db().prepare("SELECT 1 FROM members WHERE id=?").get(user)||!db().prepare("SELECT 1 FROM members WHERE id=?").get(target))throw new ApiError(404,"TARGET_UNAVAILABLE");
+}
+function blockWithinTransaction(user:string,target:string){
   db().prepare("INSERT OR IGNORE INTO blocks(from_id,to_id,created_at) VALUES (?,?,?)").run(user,target,now());
   db().prepare("DELETE FROM likes WHERE (from_id=? AND to_id=?) OR (from_id=? AND to_id=?)").run(user,target,target,user);
-  return {blocked:true};
+}
+export function block(user:string,target:string){
+  const conn=db();
+  conn.exec("BEGIN IMMEDIATE");
+  try{
+    assertSafetyTarget(user,target);
+    blockWithinTransaction(user,target);
+    conn.exec("COMMIT");
+    return {blocked:true};
+  }catch(error){conn.exec("ROLLBACK");throw error;}
 }
 export function report(user:string,target:string,reason:string){
-  if(!["Harassment","Fake profile","Underage concern","Non-consensual content","Other"].includes(reason))throw new ApiError(400,"INVALID_REASON");
-  if(user===target||!db().prepare("SELECT 1 FROM members WHERE id=?").get(target))throw new ApiError(404,"TARGET_UNAVAILABLE");
-  db().prepare("INSERT INTO reports(id,from_id,to_id,reason,created_at) VALUES (?,?,?,?,?)").run(randomUUID(),user,target,reason,now());
-  return block(user,target);
+  if(!(REPORT_REASONS as readonly string[]).includes(reason))throw new ApiError(400,"INVALID_REASON");
+  const conn=db();
+  conn.exec("BEGIN IMMEDIATE");
+  try{
+    assertSafetyTarget(user,target);
+    const reportId=randomUUID();
+    conn.prepare("INSERT INTO reports(id,from_id,to_id,reason,created_at) VALUES (?,?,?,?,?)").run(reportId,user,target,reason,now());
+    blockWithinTransaction(user,target);
+    conn.exec("COMMIT");
+    return {blocked:true,reportId};
+  }catch(error){conn.exec("ROLLBACK");throw error;}
 }
 export function erase(user:string){db().prepare("DELETE FROM members WHERE id=?").run(user);return {deleted:true};}
 export function exportData(user:string){

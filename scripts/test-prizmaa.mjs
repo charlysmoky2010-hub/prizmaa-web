@@ -8,6 +8,7 @@ if (existsSync(testDbPath)) {
   try { unlinkSync(testDbPath); } catch {}
 }
 
+const {DatabaseSync} = await import("node:sqlite");
 const store = await import("../lib/prizmaa/store.ts");
 
 console.log("=== PRIZMAA AUTOMATED INTEGRATION TEST SUITE ===");
@@ -254,6 +255,30 @@ try {
 
   const reportResult = store.report(userA, userC, "Harassment");
   assert(reportResult.blocked === true, "Reporting user automatically triggers block");
+
+  // A report creates a durable allegation and revokes contact atomically, without suspending the other account.
+  const audit = new DatabaseSync(testDbPath);
+  try {
+    assert(audit.prepare("SELECT reason FROM reports WHERE id=?").get(reportResult.reportId)?.reason === "Harassment", "Report returns a stored receipt");
+    for (const reason of ["Discrimination","Outing or threat of outing","Blackmail or extortion","Threats or stalking"]) {
+      const result = store.report(userA,userC,reason);
+      assert(result.blocked && audit.prepare("SELECT reason FROM reports WHERE id=?").get(result.reportId)?.reason === reason, "Rights allegation recorded: " + reason);
+    }
+    assert(!!store.self(userC), "An allegation alone does not suspend or delete an account");
+    expectNoChat(userA,userC);
+    expectNoChat(userC,userA);
+    let rejectedReason=false;
+    try{store.report(userA,userC,"invented reason");}catch(e){rejectedReason=e.code==="INVALID_REASON";}
+    assert(rejectedReason,"Unrecognized allegation rejected");
+    // Simulate a database failure while applying the block; a report must not partially commit.
+    audit.exec("CREATE TRIGGER test_fail_block BEFORE INSERT ON blocks BEGIN SELECT RAISE(ABORT, 'simulated failure'); END;");
+    const countBefore = audit.prepare("SELECT COUNT(*) AS n FROM reports").get().n;
+    let failedBlock=false;
+    try{store.report(userD,userC,"Discrimination");}catch{failedBlock=true;}
+    assert(failedBlock && audit.prepare("SELECT COUNT(*) AS n FROM reports").get().n===countBefore,"Failed block rolls back the report");
+    assert(!audit.prepare("SELECT 1 FROM blocks WHERE from_id=? AND to_id=?").get(userD,userC),"Failed block leaves no partial record");
+    audit.exec("DROP TRIGGER test_fail_block;");
+  } finally {audit.close();}
 
   // Test 13: Complete Account Deletion (GDPR / self-erasure)
   const eraseResult = store.erase(userC);
