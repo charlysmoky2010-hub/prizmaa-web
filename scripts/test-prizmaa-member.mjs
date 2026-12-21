@@ -182,3 +182,12 @@ test("invalid credentials remain distinct from service outages",async()=>{
   assert.match(browser.node("auth-status").textContent,/invitation and credentials/i);
   assert.equal(browser.requested.length,1);
 });
+
+test("location labels reject address-like and numeric input",()=>{
+  for(const location_label of ["Musterstraße","Main Street","Berlin 12","52, 7","https://maps.example","Berlin @ home","Berlin １２"]){
+    assert.throws(()=>normalizeProfile({display_name:"Alex",location_label}),/LOCATION_UNSAFE/);
+  }
+  for(const location_label of ["Nordrhein-Westfalen","Köln","İstanbul","São Paulo","Île-de-France",""]){
+    assert.equal(normalizeProfile({display_name:"Alex",location_label}).location_label,location_label);
+  }
+});
