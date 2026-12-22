@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
-import {privateThreadQuery, loadMemberWorkspace} from "../lib/prizmaa/member-api.ts";
+import {privateThreadQuery, loadMemberWorkspace, cleanProfile} from "../lib/prizmaa/member-api.ts";
 const read=p=>readFileSync(resolve(process.cwd(),p),"utf8");
 const page=read("app/prizmaa/app/page.tsx");
 const adapter=read("lib/prizmaa/member-api.ts");
@@ -177,4 +177,33 @@ test("multilingual interactive design experience uses no invented member data",(
   assert.match(css,/@media\(max-width:740px\)/);
   assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
   assert.match(css,/focus-visible/);
+});
+
+
+test("canonical profile region rules match private member client and reject address-like input",async()=>{
+  const {normalizeProfile}=await import("../public/member/core.mjs");
+  const invalid=["Musterstraße","Main Street","Berlin 12","52, 7","https://maps.example","Berlin @ home","Berlin １２","İstiklal cadde","12"];
+  for(const region of invalid){
+    assert.throws(()=>cleanProfile("Alex",region,"Art"),/general region/);
+    assert.throws(()=>normalizeProfile({display_name:"Alex",location_label:region}),/LOCATION_UNSAFE/);
+  }
+  for(const region of ["Nordrhein-Westfalen","Köln","İstanbul","São Paulo","Île-de-France",""]){
+    assert.deepEqual(cleanProfile("Alex",region,"Art"),normalizeProfile({display_name:"Alex",location_label:region,bio:"Art"}));
+  }
+  assert.equal(cleanProfile("Alex","Berlin","Art").visible_in_discovery,false);
+});
+
+test("member workspace clears private drafts and serializes session mutations",()=>{
+  assert.match(page,/const taskLock=useRef\(false\)/);
+  assert.match(page,/if\(taskLock\.current\)return;\s*taskLock\.current=true/);
+  assert.match(page,/finally\{taskLock\.current=false;setBusy\(false\);\}/);
+  assert.match(page,/setMatches\(rows\);setPeer\(null\);setMessages\(\[\]\);setDraft\(""\)/);
+  assert.match(page,/if\(peer\?\.user_id!==p\.user_id\)setDraft\(""\);\s*setPeer\(p\)/);
+  assert.match(page,/setPeer\(null\);setMessages\(\[\]\);setDraft\(""\);flash\("Connection blocked/);
+  const clear=page.slice(page.indexOf("function clearSession"),page.indexOf("async function task"));
+  for(const reset of ['setEmail("")','setPassword("")','setDraft("")','setDisplayName("")','setRegion("")','setBio("")','setMessages([])']){
+    assert.ok(clear.includes(reset),reset);
+  }
+  assert.match(page,/await task\(async\(\)=>\{\s*const s=session;clearSession\(\)/);
+  assert.equal((page.match(/disabled=\{busy\} onClick=\{signOut\}/g)||[]).length,2);
 });
