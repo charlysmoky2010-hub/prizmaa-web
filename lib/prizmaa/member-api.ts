@@ -20,8 +20,10 @@ export function cleanProfile(name: string, region: string, bio: string) {
   const location_label = region.trim();
   const description = bio.trim();
   if(display_name.length < 2 || display_name.length > 36) throw Error("Choose a name between 2 and 36 characters.");
-  if(location_label.length > 44 || /(\d{3,}|-?\d+\.\d+[,; ]+-?\d+\.\d+)/.test(location_label))
-    throw Error("Use a general region, not precise coordinates or postal codes.");
+  if(location_label.length > 44 || !/^[\p{L}\p{M} .’\x27-]*$/u.test(location_label) ||
+    /\b(?:straße|strasse|street|avenue|road|rue|sokak|cadde)\b/i.test(location_label) ||
+    /(?:straße|strasse)$/i.test(location_label))
+    throw Error("Use a general region, not an address, link, postal code or coordinates.");
   if(description.length > 400) throw Error("Bio must not exceed 400 characters.");
   return {display_name,location_label,bio:description,visible_in_discovery:false as const};
 }
