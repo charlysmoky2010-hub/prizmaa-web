@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import styles from "./app.module.css";
 import {
   login, logout, ownData, ownId, verified, cleanProfile, assertUUID, saveDownload, privateThreadQuery, loadMemberWorkspace,
@@ -34,6 +34,7 @@ export default function PrizmaaMemberApp() {
   const [reportReason,setReportReason]=useState<ReportReason>("harassment");
   const [tab,setTab]=useState<Tab>("profile");
   const [busy,setBusy]=useState(false);
+  const taskLock=useRef(false);
   const [message,setMessage]=useState("Invite-only beta · No public sign-ups or public discovery.");
   const [error,setError]=useState(false);
   const [covered,setCovered]=useState(false);
@@ -42,21 +43,23 @@ export default function PrizmaaMemberApp() {
   function flash(text:string,fail=false){setMessage(text);setError(fail);}
   function clearSession(){
     setSession(null);setMember(null);setProfile(null);setRatings([]);setMatches([]);setPeer(null);
-    setMessages([]);setPassword("");setDraft("");setFeedbackConsent(false);setTab("profile");
+    setMessages([]);setEmail("");setPassword("");setDraft("");setFeedbackConsent(false);setTab("profile");
+    setDisplayName("");setRegion("");setBio("");setFeedbackArea("privacy");setFeedbackRating(3);setReportReason("harassment");
     setProfileUnavailable(false);setFeedbackUnavailable(false);
   }
   async function task(action:()=>Promise<void>) {
-    if(busy)return;
-    setBusy(true);setError(false);
+    if(taskLock.current)return;
+    taskLock.current=true;setBusy(true);setError(false);
     try{await action();}catch(cause){
       flash(cause instanceof Error?cause.message:"This action was not verified. Please try again.",true);
-    }finally{setBusy(false);}
+    }finally{taskLock.current=false;setBusy(false);}
   }
   async function loginMember(e:React.FormEvent<HTMLFormElement>){
     e.preventDefault();
     await task(async()=>{
-      const s=await login(email,password);
+      const submittedPassword=password;
       setPassword("");
+      const s=await login(email,submittedPassword);
       const snapshot=await loadMemberWorkspace(s);
       setSession(s);
       setMember(snapshot.member);
@@ -96,7 +99,7 @@ export default function PrizmaaMemberApp() {
     await task(async()=>{
       const rows=await ownData<Match[]>(session,"/rest/v1/rpc/prizmaa_my_matches");
       if(!Array.isArray(rows))throw Error("Match verification failed.");
-      setMatches(rows);setPeer(null);setMessages([]);
+      setMatches(rows);setPeer(null);setMessages([]);setDraft("");
       flash(rows.length===0?
         "No mutual connections. Public discovery is intentionally disabled in this beta.":
         "Your mutual, authorized connections were loaded.");
@@ -112,6 +115,7 @@ export default function PrizmaaMemberApp() {
         !((m.sender_id===session.userId&&m.recipient_id===p.user_id)||
           (m.sender_id===p.user_id&&m.recipient_id===session.userId))))
         throw Error("Conversation data could not be safely verified.");
+      if(peer?.user_id!==p.user_id)setDraft("");
       setPeer(p);
       setMessages([...rows].reverse());
       flash("Latest 100 messages for this authorized conversation loaded. Database RLS protects access.");
@@ -140,7 +144,7 @@ export default function PrizmaaMemberApp() {
       if(!rows.some(b=>b.blocker_id===session.userId&&b.blocked_id===peer.user_id))
         throw Error("Block could not be confirmed.");
       setMatches(prev=>prev.filter(m=>m.user_id!==peer.user_id));
-      setPeer(null);setMessages([]);flash("Connection blocked. Messaging access is revoked by database policy.");
+      setPeer(null);setMessages([]);setDraft("");flash("Connection blocked. Messaging access is revoked by database policy.");
     });
   }
   async function reportPeer(){
@@ -203,8 +207,11 @@ export default function PrizmaaMemberApp() {
     });
   }
   async function signOut(){
-    const s=session;clearSession();flash("Signed out. Access tokens were not stored in browser storage.");
-    if(s)try{await logout(s);}catch{flash("Local session cleared; remote session revocation could not be verified.",true);}
+    if(!session)return;
+    await task(async()=>{
+      const s=session;clearSession();flash("Signed out. Access tokens were not stored in browser storage.");
+      try{await logout(s);}catch{flash("Local session cleared; remote session revocation could not be verified.",true);}
+    });
   }
   return (
     <main className={styles.shell}>
@@ -245,7 +252,7 @@ export default function PrizmaaMemberApp() {
           <div className={styles.accountLine}>
             <span>Signed in: <strong>{session.email}</strong></span>
             <span className={styles.state}>{approved?"Verified invited member":"Review required"}</span>
-            <button className={styles.ghost} type="button" onClick={signOut}>Sign out</button>
+            <button className={styles.ghost} type="button" disabled={busy} onClick={signOut}>Sign out</button>
           </div>
           {!approved?(
             <section className={styles.panel}>
@@ -349,7 +356,7 @@ export default function PrizmaaMemberApp() {
                     <div className={styles.stack}>
                       <button className={styles.ghost} disabled={busy} onClick={exportOwnData}>Export profile and ratings</button>
                       <button className={styles.danger} disabled={busy||!profile} onClick={deleteProfile}>Delete my private profile</button>
-                      <button className={styles.ghost} onClick={signOut}>Sign out</button>
+                      <button className={styles.ghost} disabled={busy} onClick={signOut}>Sign out</button>
                     </div>
                   </section>
                   <section className={styles.panel}><h2>Abuse prevention</h2>
