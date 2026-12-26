@@ -1,0 +1,220 @@
+{
+  "data_scope": "synthetic",
+  "experiments": [
+    {
+      "claim": "The LUX classical coherent-wave model conserves total optical power in two-mode beam splitters and Mach-Zehnder stages and shows phase-dependent interference at the output ports.",
+      "data_scope": "synthetic",
+      "id": "lux_power_conservation_and_interference",
+      "limitations": [
+        "Ideal lossless single-frequency two-mode model; no physical device is simulated.",
+        "Detector noise, loss and quantum optical effects are not modelled."
+      ],
+      "method": "Seeded random complex two-mode inputs (64 trials) pass through beam splitters and Mach-Zehnder stages with random theta/phi; relative power drift is measured. A balanced Mach-Zehnder stage is swept over 256 internal phases from -pi to pi with equal single-mode inputs of power 0.5; visibility is (max-min)/(max+min). The v0.1 snapshot core is checked for coupler power conservation and retention-step behaviour.",
+      "metrics": {
+        "beam_splitter_max_relative_power_drift": 0.0,
+        "constructive_port_power": 1.0,
+        "destructive_port_power": 0.0,
+        "interference_visibility": 1.0,
+        "mzi_max_relative_power_drift": 0.0,
+        "phase_sweep_points": 256,
+        "random_two_mode_trials": 64,
+        "v01_coupler_power_drift": 0.0,
+        "v01_retention_step_after_10": 0.71410065408
+      },
+      "schema": "PTN_MAAT_EVIDENCE_V1",
+      "seeds": {
+        "lux_power_conservation_and_interference": 20261227
+      },
+      "status": "verified_here"
+    },
+    {
+      "claim": "P-BIT records round-trip through JSON and stay within their analytic quantization error bounds at 4, 6, 8 and 12 bits on seeded synthetic states.",
+      "data_scope": "synthetic",
+      "id": "pbit_quantization_roundtrip",
+      "limitations": [
+        "Worst-case bounds apply to an ideal uniform scalar quantizer; no dithering is modelled.",
+        "Quantization trades descriptor size against resolution; bits=4 is coarse by design."
+      ],
+      "method": "200 seeded random P-BIT states (amplitude, phase, wavelength, polarization angle, ellipticity, log-uniform duration, coherence, phase and amplitude uncertainty) are encoded with PBit.to_record(bits), serialized with JSON (allow_nan=False), decoded with PBit.from_record and compared with the original values against quantization_bounds(bits). Phase errors are circular modulo 2*pi; polarization angle errors modulo pi.",
+      "metrics": {
+        "bit_widths_tested": 4,
+        "json_roundtrip_failures": 0,
+        "max_amplitude_error_bits12": 0.000120893394,
+        "max_amplitude_error_bits4": 0.033160873346,
+        "max_amplitude_error_bits6": 0.007874150132,
+        "max_amplitude_error_bits8": 0.001959067609,
+        "max_duration_relative_error_bits12": 0.004204579631,
+        "max_duration_relative_error_bits4": 2.147680198089,
+        "max_duration_relative_error_bits6": 0.31113423666,
+        "max_duration_relative_error_bits8": 0.068959934317,
+        "max_phase_rad_error_bits12": 0.000764815936,
+        "max_phase_rad_error_bits4": 0.208692098669,
+        "max_phase_rad_error_bits6": 0.049168465745,
+        "max_phase_rad_error_bits8": 0.012252403384,
+        "max_wavelength_nm_error_bits12": 0.218510077111,
+        "max_wavelength_nm_error_bits4": 59.781781276824,
+        "max_wavelength_nm_error_bits6": 14.271782932562,
+        "max_wavelength_nm_error_bits8": 3.52132639737,
+        "quantization_bound_violations": 0,
+        "trials_per_bit_width": 200
+      },
+      "schema": "PTN_MAAT_EVIDENCE_V1",
+      "seeds": {
+        "pbit_quantization_roundtrip": 20261228
+      },
+      "status": "verified_here"
+    },
+    {
+      "claim": "MNEMOS complex linear associative memory and an exhaustive nearest-neighbour baseline are compared on seeded noisy synthetic patterns across four noise levels.",
+      "data_scope": "synthetic",
+      "id": "mnemos_vs_nearest_neighbor",
+      "limitations": [
+        "Synthetic complex vectors only; no optical memory or physical storage is implemented.",
+        "Accuracy depends on dimension, stored pattern count and the circular noise model.",
+        "The nearest-neighbour baseline is a software control, not a hardware reference."
+      ],
+      "method": "For each of four circular complex Gaussian noise levels (0.6, 1.0, 1.5, 2.0), 12 random unit-modulus patterns of dimension 32 are stored in the complex outer-product memory W = sum p p^dagger. For 200 seeded trials per level, one stored pattern gets complex noise and both mnemos_recall(patterns, cue) and classical_nearest_neighbor(patterns, cue) must identify its index; the memory matrix is also checked for Hermitian symmetry.",
+      "metrics": {
+        "dimension": 32,
+        "mean_accuracy_gap_mnemos_minus_nearest": -0.01875,
+        "memory_matrix_max_hermitian_error": 0.0,
+        "mnemos_accuracy_noise_06": 1.0,
+        "mnemos_accuracy_noise_10": 1.0,
+        "mnemos_accuracy_noise_15": 0.965,
+        "mnemos_accuracy_noise_20": 0.875,
+        "nearest_neighbor_accuracy_noise_06": 1.0,
+        "nearest_neighbor_accuracy_noise_10": 1.0,
+        "nearest_neighbor_accuracy_noise_15": 1.0,
+        "nearest_neighbor_accuracy_noise_20": 0.915,
+        "stored_patterns": 12,
+        "stored_to_dimension_ratio": 0.375,
+        "trials_per_noise_level": 200
+      },
+      "schema": "PTN_MAAT_EVIDENCE_V1",
+      "seeds": {
+        "mnemos_vs_nearest_neighbor": 20261229
+      },
+      "status": "verified_here"
+    },
+    {
+      "claim": "Seeded coordinate pattern search and a random-search control are compared on a synthetic two-mode Mach-Zehnder target unitary under an equal evaluation budget.",
+      "data_scope": "synthetic",
+      "id": "genesis_mzi_phase_learning",
+      "limitations": [
+        "Numerical optimisation of a three-parameter classical model only.",
+        "The target matrix comes from the simulator, not from measured hardware data.",
+        "Fidelity near 1.0 only shows that the classical MZI model is controllable for this target."
+      ],
+      "method": "Target unitary: lux.mzi_matrix(theta1=0.35, theta2=0.6, phi=1.1). For each of 6 seeds, genesis.learn_mzi starts from seeded random control phases and runs deterministic coordinate pattern search (step halving, parameter clipping, max 240 evaluations) against the fidelity |Tr(U^dagger V)|^2 / d^2 with target 0.9999. Control: genesis.random_search_baseline draws 240 seeded random phase configurations with the same evaluation budget and reports its best fidelity.",
+      "metrics": {
+        "evaluation_budget_per_seed": 240,
+        "max_evaluations_used": 79,
+        "max_random_control_best_fidelity": 0.998295207,
+        "mean_fidelity_gain_over_random_control": 0.022134172801,
+        "mean_initial_fidelity": 0.420472316191,
+        "mean_learned_fidelity": 0.999959926198,
+        "mean_random_control_best_fidelity": 0.977825753398,
+        "min_learned_fidelity": 0.999928069912,
+        "random_control_samples_per_seed": 240,
+        "seeds_reaching_target": 6,
+        "seeds_tested": 6,
+        "target_fidelity": 0.9999,
+        "target_phi_rad": 1.1,
+        "target_theta1_rad": 0.35,
+        "target_theta2_rad": 0.6
+      },
+      "schema": "PTN_MAAT_EVIDENCE_V1",
+      "seeds": {
+        "trial_0": 7,
+        "trial_1": 11,
+        "trial_2": 23,
+        "trial_3": 42,
+        "trial_4": 99,
+        "trial_5": 2026
+      },
+      "status": "verified_here"
+    },
+    {
+      "claim": "AUTOS tracks residual calibration error and uncertainty, flags out-of-bounds observations on a seeded synthetic power stream with a warm-up phase and an injected +0.05 bias, and is compared with a fixed-threshold detector.",
+      "data_scope": "synthetic",
+      "id": "autos_calibration_fault_detection",
+      "limitations": [
+        "Residuals are synthetic Gaussian noise with a fixed injected bias.",
+        "The self-model is a bounded statistical monitor, not a claim of self-awareness.",
+        "False-alarm and detection rates depend on the chosen tolerance and noise level.",
+        "On this constant-bias stream the fixed-threshold control reaches the same fault detection rate; AUTOS adds an explicit uncertainty and in-bound calibration record."
+      ],
+      "method": "A synthetic optical power signal 0.5 + 0.05*sin(0.1 k) is observed with Gaussian noise (sigma 0.001). Phase 1: 100 healthy samples. Phase 2: 100 samples with an added +0.05 bias. AutoSelfModel(initial_uncertainty=0.02, tolerance=0.005, min_uncertainty=0.0005, max_uncertainty=0.25, sigma_limit=4.0) evaluates bound = max(tolerance, sigma_limit * uncertainty) before each update and refits its sample-std uncertainty only from in-bound residuals, so out-of-bounds faults are flagged and excluded from calibration. Control: a fixed-threshold detector flags |measured - predicted| > 0.005 on the identical samples. Pre-declared success criteria: AUTOS healthy phase healthy with zero false alarms, AUTOS fault detection rate 1.0, fixed-threshold healthy false alarms zero.",
+      "metrics": {
+        "calibration_error_after_healthy_phase": 0.000213255298,
+        "calibration_error_in_bound_after_fault_phase": 0.000213255298,
+        "fault_bias": 0.05,
+        "fault_detection_rate": 1.0,
+        "fault_detection_rate_gap_vs_fixed_threshold": 0.0,
+        "fault_detections": 100,
+        "fault_samples": 100,
+        "fault_window_mean_residual": 0.049927521832,
+        "final_out_of_bounds_count": 100,
+        "fixed_threshold_fault_detection_rate": 1.0,
+        "fixed_threshold_fault_detections": 100,
+        "fixed_threshold_healthy_false_alarms": 0,
+        "healthy_false_alarms": 0,
+        "healthy_phase_summary_healthy": 1,
+        "healthy_samples": 100,
+        "in_bound_samples_after_fault_phase": 100,
+        "success_criteria_met": 1,
+        "uncertainty_after_fault_phase": 0.001000964448,
+        "uncertainty_after_healthy_phase": 0.001000964448
+      },
+      "schema": "PTN_MAAT_EVIDENCE_V1",
+      "seeds": {
+        "autos_calibration_fault_detection": 20261231
+      },
+      "status": "verified_here"
+    },
+    {
+      "claim": "CHRONOS verifies an intact causal hash chain, detects payload and sequence tampering, replays state deterministically on a seeded event log, and is compared with a plain SHA-256 checksum control.",
+      "data_scope": "synthetic",
+      "id": "chronos_replay_and_tamper_detection",
+      "limitations": [
+        "The hash chain is unkeyed: it detects partial edits, but anyone who rewrites every payload and recomputes all digests and prev_hash links can forge a consistent chain.",
+        "No external anchoring, signature or distributed consensus is included.",
+        "The plain checksum control detects the same two tamper cases on this log; the chain adds per-event causal linkage and sequence checks."
+      ],
+      "method": "A ChronosLog receives an init event, 30 seeded update events with explicit causes to the previous event, and a seal event. verify() checks seq order, prev_hash links, cause bounds and SHA-256 digests; replay() sums power deltas twice and compares with the expected total; ancestors(32) must equal events 1..31. Two tamper cases are then built: one event payload replaced without rehashing, and one event removed from the sequence. Control: an unchained SHA-256 checksum over canonical (seq, kind, payload, causes) entries is recomputed on the same three logs. Pre-declared success criteria: intact chain verified, both tamper cases detected, replay deterministic and equal to the direct delta sum, ancestors equal 1..31.",
+      "metrics": {
+        "causal_ancestors_verified": 1,
+        "chain_verified": 1,
+        "events": 32,
+        "plain_checksum_tamper_cases_detected": 2,
+        "replay_deterministic": 1,
+        "replay_matches_expected_state": 1,
+        "replayed_power": 0.905,
+        "success_criteria_met": 1,
+        "tamper_cases": 2,
+        "tamper_cases_detected": 2
+      },
+      "schema": "PTN_MAAT_EVIDENCE_V1",
+      "seeds": {
+        "chronos_replay_and_tamper_detection": 20261232
+      },
+      "status": "verified_here"
+    }
+  ],
+  "generated_by": "experiments/run_experiments.py",
+  "program": "PHOTON_GENESIS",
+  "schema": "PTN_MAAT_EVIDENCE_V1",
+  "scope_note": "Classical coherent-wave, complex-vector and event-log simulations on synthetic data. No physical hardware, quantum, cognition or consciousness claims.",
+  "source_sha256": {
+    "autos.py": "d9a9571a0ae72917f4059085e83f58046a46b899b268077a00b84427bda018b7",
+    "chronos.py": "01b8b2d1a28e67e658ab20bc9beb974d4fa5c6cfd643cb351ffd6764c1a5fc4e",
+    "experiments/run_experiments.py": "80bf42137ed7f281720db190c0a46bc1f9fd5080b58c7d567001e97f8ed12d03",
+    "genesis.py": "84b9196525b1f1b689f8caa3b2112c4d05a2dfcefc41364d3cafbe763abef0e4",
+    "lux.py": "41e6c646aaa1aa8cbc1a401ee0642dfec2608c2723e9599f701cff8f325cfe15",
+    "maat.py": "2989495316a1a6df4c31d601130aff11869b8ef5b8b18cacc5193d43083a35d5",
+    "mnemos.py": "31f97a5e8c6123ecce8c36016cc1568a8febef29602aae68a2180d2a760b7ac7",
+    "pbit.py": "db72879d1f864499351bdacf55823b103503474e97841c01429b89cc904208fd",
+    "photon_core.py": "05c8524c3523b55b1ea71f2e1fe594d339c500c07d92856de773c5df5e4ff2d3"
+  },
+  "version": "0.2-dev"
+}
