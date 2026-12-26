@@ -51,6 +51,8 @@ jobs:
         run: npm run test:repair
       - name: Unified PRIZMAA infrastructure integration checks
         run: npm run test:architecture
+      - name: Privacy-first release evidence gate (synthetic inputs only)
+        run: npm run test:release-gate
       - name: Next.js production build
         run: npm run build
 
