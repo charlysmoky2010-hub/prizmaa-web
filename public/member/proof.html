@@ -1,44 +1,54 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <title>PRIZMAA · Adaptive Learning Proof</title><link rel="stylesheet" href="./styles.css"><script type="module" src="./proof.mjs"></script></head>
-<body><main class="container">
-<header class="top"><div class="logo"><b>✳</b> PRIZMAA <small>/ MODEL PROOF</small></div><a href="./index.html">← Private beta</a></header>
-<section class="hero"><div class="eyebrow">Independent sandbox · no real participants</div>
-<h1>Show the evidence. <span class="accent">Not the hype.</span></h1>
-<p>This demonstrates how the product-quality learner changes its decision when ratings change. All people and scores here are <strong>synthetic, kept only in your browser</strong>. The production database is separate.</p>
-<span class="tag">Same decision logic as tested in GitHub CI</span></section>
-<section class="grid">
-<div class="card">
-<h2>1. Choose a product-quality signal</h2>
-<label class="input"><span>Quality area</span><select id="topic"><option value="privacy">Privacy controls</option><option value="accessibility">Accessibility</option><option value="onboarding">Onboarding</option><option value="navigation">Navigation</option><option value="profile">Private profile</option><option value="reliability">Reliability</option></select></label>
+<body>
+<div class="container">
+<a class="skip-link" href="#main-content" data-i18n="skip.label">Skip to main content</a>
+<header class="top"><div class="logo"><b aria-hidden="true">✳</b> PRIZMAA <small data-i18n="proof.brandSmall">/ MODEL PROOF</small></div>
+<div class="top-actions">
+<label class="lang-picker"><span data-i18n="language.label">Language</span><select id="lang" autocomplete="off" aria-label="Language" data-i18n-aria-label="language.label"><option value="en" lang="en">English</option><option value="tr" lang="tr">Türkçe</option><option value="de" lang="de">Deutsch</option></select></label>
+<a id="back-link" href="./index.html"><span aria-hidden="true">←</span> <span data-i18n="proof.back">Private beta</span></a>
+</div></header>
+<main id="main-content" tabindex="-1">
+<section class="hero" aria-labelledby="proof-title"><div class="eyebrow" data-i18n="proof.eyebrow">Independent sandbox · no real participants</div>
+<h1 id="proof-title"><span data-i18n="proof.titleLead">Show the evidence.</span> <span class="accent" data-i18n="proof.titleAccent">Not the hype.</span></h1>
+<p><span data-i18n="proof.introA">This demonstrates how the product-quality learner changes its decision when ratings change. All people and scores here are</span> <strong data-i18n="proof.introStrong">synthetic, kept only in your browser</strong><span data-i18n="proof.introB">. The production database is separate.</span></p>
+<span class="tag" data-i18n="proof.tag">Same decision logic as tested in GitHub CI</span></section>
+<div class="grid">
+<section class="card" aria-labelledby="step1-title">
+<h2 id="step1-title" data-i18n="proof.step1">1. Choose a product-quality signal</h2>
+<div class="input"><label for="topic" data-i18n="proof.areaLabel">Quality area</label><select id="topic"><option value="privacy" data-i18n="proof.area.privacy">Privacy controls</option><option value="accessibility" data-i18n="proof.area.accessibility">Accessibility</option><option value="onboarding" data-i18n="proof.area.onboarding">Onboarding</option><option value="navigation" data-i18n="proof.area.navigation">Navigation</option><option value="profile" data-i18n="proof.area.profile">Private profile</option><option value="reliability" data-i18n="proof.area.reliability">Reliability</option></select></div>
 <div class="rule"></div>
 <div class="stack">
-<button id="empty" class="secondary">Scenario A · No user data</button>
-<button id="flood" class="secondary">Scenario B · 1 user sends 1,000 bad ratings</button>
-<button id="negative">Scenario C · 10 distinct users give poor ratings</button>
-<button id="recovery" class="secondary">Scenario D · Better feedback arrives</button>
+<button id="empty" type="button" class="secondary" data-i18n="proof.scenarioA">Scenario A · No user data</button>
+<button id="flood" type="button" class="secondary" data-i18n="proof.scenarioB">Scenario B · 1 user sends 1,000 bad ratings</button>
+<button id="negative" type="button" data-i18n="proof.scenarioC">Scenario C · 10 distinct users give poor ratings</button>
+<button id="recovery" type="button" class="secondary" data-i18n="proof.scenarioD">Scenario D · Better feedback arrives</button>
 </div>
-<p class="detail">The sample size and Bayesian-smoothed mean change with each scenario. Low-quality feedback never silently edits production code.</p>
-</div>
-<div class="card" aria-live="polite">
-<h2>2. Actual evaluation result</h2>
+<p class="detail" data-i18n="proof.scenariosNote">The sample size and Bayesian-smoothed mean change with each scenario. Low-quality feedback never silently edits production code.</p>
+</section>
+<section class="card" aria-labelledby="step2-title" aria-live="polite">
+<h2 id="step2-title" data-i18n="proof.step2">2. Actual evaluation result</h2>
 <div id="decision-tag" class="tag">Not evaluated</div>
 <div id="explanation" class="status">Choose a scenario to run the model.</div>
 <div class="stats">
- <div class="stat"><small>Rating events</small><strong id="events">0</strong></div>
- <div class="stat"><small>Distinct synthetic members</small><strong id="members">0</strong></div>
- <div class="stat"><small>Smoothed rating</small><strong id="smoothed">3.00</strong></div>
+<div class="stat"><small data-i18n="proof.events">Rating events</small><strong id="events">0</strong></div>
+<div class="stat"><small data-i18n="proof.members">Distinct synthetic members</small><strong id="members">0</strong></div>
+<div class="stat"><small data-i18n="proof.smoothed">Smoothed rating</small><strong id="smoothed">3.00</strong></div>
 </div>
-<p><strong>Suggested action:</strong> <span id="suggestion">None</span></p>
-<p><strong>Priority:</strong> <span id="priority">0</span> / 100</p>
+<p><strong data-i18n="proof.suggested">Suggested action:</strong> <span id="suggestion">None</span></p>
+<p><strong data-i18n="proof.priority">Priority:</strong> <span id="priority">0</span> / 100</p>
 <p id="safety" class="note">Safety gate remains engaged: human review required before any changes.</p>
-</div></section>
-<section class="card" style="margin-top:24px"><h2>3. Reproducible proof</h2>
-<p id="validation" role="status">Validation has not run.</p>
-<p>This is a <strong>statistical evidence-weighting and recommendation system</strong>, not a self-retrained large language model. Until real verified adults join the private beta and opt in, production has no genuine user feedback to learn from.</p>
-<p>Safety boundary: zero location profiling, no automatic social exposure, and no unsupervised deployment.</p>
 </section>
-<footer>PRIZMAA · Synthetic demonstration only · No network connections · No stored test data · No identity tracking.</footer>
-</main></body></html>
+</div>
+<section class="card section-gap" aria-labelledby="step3-title"><h2 id="step3-title" data-i18n="proof.step3">3. Reproducible proof</h2>
+<p id="validation" role="status" aria-live="polite" aria-atomic="true">Validation has not run.</p>
+<p><span data-i18n="proof.explainA">This is a</span> <strong data-i18n="proof.explainStrong">statistical evidence-weighting and recommendation system</strong><span data-i18n="proof.explainB">, not a self-retrained large language model. Until real verified adults join the private beta and opt in, production has no genuine user feedback to learn from.</span></p>
+<p data-i18n="proof.boundary">Safety boundary: zero location profiling, no automatic social exposure, and no unsupervised deployment.</p>
+</section>
+</main>
+<footer data-i18n="proof.footer">PRIZMAA · Synthetic demonstration only · No network connections · No stored test data · No identity tracking.</footer>
+</div>
+</body></html>
