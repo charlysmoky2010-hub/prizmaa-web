@@ -10,8 +10,7 @@ import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  classifyNetworkError,
-  classifyHttpStatus,
+  classifyFailedCheck,
   summarizeRuntimeChecks,
 } from "./prizmaa-runtime-diagnosis.mjs";
 
@@ -31,8 +30,7 @@ async function request(name,url,opts={}){
     response=await fetch(url,{...opts,redirect:"error",cache:"no-store",signal:AbortSignal.timeout(timeoutMs)});
     body=await response.text();
   } catch(e){
-    checked.push({name,result:"FAILED",error:e?.cause?.code||e?.name||"NETWORK_ERROR",
-      failure_class:classifyNetworkError(e)});
+    checked.push({name,result:"FAILED",error:e?.cause?.code||e?.name||"NETWORK_ERROR"});
     return {ok:false,status:null,body:""};
   }
   checked.push({name,result:"RECEIVED",status:response.status,bytes:body.length});
@@ -43,10 +41,7 @@ function assert(name,test,reason){
   if(!item)throw Error("Unregistered test "+name);
   if(!test){
     item.result="FAILED";item.reason=reason;
-    if(item.error)item.failure_class=classifyNetworkError({cause:{code:item.error}});
-    else if(String(name).startsWith("anonymous_")&&item.status===200)
-      item.failure_class="anonymous_access_not_safely_denied";
-    else item.failure_class=classifyHttpStatus(item.status);
+    item.failure_class=classifyFailedCheck(item);
   }
   else {item.result="PASSED";delete item.failure_class;delete item.reason;}
 }

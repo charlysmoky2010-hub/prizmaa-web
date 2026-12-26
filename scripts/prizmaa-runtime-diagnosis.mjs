@@ -54,7 +54,7 @@ export function classifyHttpStatus(status) {
   return "http_" + status;
 }
 
-function failedCheckClass(check) {
+export function classifyFailedCheck(check) {
   if (check.failure_class) return check.failure_class;
   if (check.error) return classifyNetworkError({ cause: { code: check.error } });
   if (String(check.name).startsWith("anonymous_") && check.status === 200) {
@@ -72,7 +72,7 @@ export function summarizeRuntimeChecks(checks) {
     }
     const failed = check.result !== "PASSED";
     return failed
-      ? { name: check.name, result: "FAILED", failure_class: failedCheckClass(check) }
+      ? { name: check.name, result: "FAILED", failure_class: classifyFailedCheck(check) }
       : { name: check.name, result: "PASSED" };
   });
   const failedChecks = normalized.filter((check) => check.result === "FAILED");
