@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -53,6 +52,8 @@ jobs:
         run: npm run test:architecture
       - name: Privacy-first release evidence gate (synthetic inputs only)
         run: npm run test:release-gate
+      - name: Public runtime diagnosis tests (synthetic inputs only)
+        run: npm run test:diagnosis
       - name: Next.js production build
         run: npm run build
 

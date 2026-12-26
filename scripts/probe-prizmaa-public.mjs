@@ -9,6 +9,10 @@
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  classifyFailedCheck,
+  summarizeRuntimeChecks,
+} from "./prizmaa-runtime-diagnosis.mjs";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const app=readFileSync(resolve(root,"public/member/app.mjs"),"utf8");
@@ -35,8 +39,11 @@ async function request(name,url,opts={}){
 function assert(name,test,reason){
   const item=checked.find(x=>x.name===name);
   if(!item)throw Error("Unregistered test "+name);
-  if(!test){item.result="FAILED";item.reason=reason;}
-  else item.result="PASSED";
+  if(!test){
+    item.result="FAILED";item.reason=reason;
+    item.failure_class=classifyFailedCheck(item);
+  }
+  else {item.result="PASSED";delete item.failure_class;delete item.reason;}
 }
 function htmlPageOk(body,...markers){
   return typeof body==="string" && markers.every(m=>body.includes(m))
@@ -87,9 +94,11 @@ for(const table of ["prizmaa_private_members","prizmaa_private_profiles"]){
   assert(n,forbidden||safeEmpty,
     "Anonymous access failed safely ONLY for 401/403 or an empty RLS result; any other response is not verified.");
 }
+const diagnosis=summarizeRuntimeChecks(checked);
 const failed=checked.filter(t=>t.result!=="PASSED");
 for(const t of checked)console.log(JSON.stringify(t));
-console.log(JSON.stringify({suite:"prizmaa-external-runtime-v1",attempted:checked.length,
-  passed:checked.length-failed.length,failed:failed.length,
-  authentication_end_to_end_tested:false,personal_data_accessed:false}));
+console.log(JSON.stringify({suite:"prizmaa-external-runtime-v1",attempted:diagnosis.attempted,
+  passed:diagnosis.passed,failed:diagnosis.failed,
+  runtime_status:diagnosis.runtime_status,root_causes:diagnosis.root_causes,
+  release_authorized:false,authentication_end_to_end_tested:false,personal_data_accessed:false}));
 if(failed.length){console.error("PRIZMAA external real-world availability NOT VERIFIED. No success claim.");process.exitCode=1;}

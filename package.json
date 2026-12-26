@@ -12,7 +12,8 @@
     "test:repair": "node --test scripts/test-prizmaa-repair.mjs",
     "test:architecture": "node --test scripts/test-prizmaa-architecture.mjs",
     "build:europe": "node previews/europe/build.cjs",
-    "test:release-gate": "node --test scripts/test-prizmaa-release-evidence.mjs"
+    "test:release-gate": "node --test scripts/test-prizmaa-release-evidence.mjs",
+    "test:diagnosis": "node --test scripts/test-prizmaa-runtime-diagnosis.mjs"
   },
   "dependencies": {
     "next": "16.4.0",
