@@ -1,11 +1,55 @@
 import { memberApproved, normalizeProfile, privateExport, normalizeFeedback } from "./core.mjs";
+import { DEFAULT_LANGUAGE, applyTranslations, languageFromSearch, localizedHref, normalizeLanguage, replaceLanguageInUrl, translate } from "./i18n.mjs";
 const BASE = "https://iyxmfiyvikrbfrscsaja.supabase.co";
 const PUBLISHABLE = "sb_publishable_atY2p6cb7N0qpQrhCngO6A_LrSdBCDw";
 const byId = (id) => document.getElementById(id);
 const state = { token: null, user: null, member: null, profile: null, feedback: [] };
 const authStatus = byId("auth-status"), profileStatus = byId("profile-status");
-const notice = (el,text,error=false) => { el.textContent=text; el.classList.toggle("error", error); };
+const dynamicText = new Map();
+const PROFILE_HINTS = { display_name: "display-name-hint", location_label: "location-label-hint", bio: "bio-hint" };
+let language = DEFAULT_LANGUAGE;
+let restoreFocusTo = null;
+const t = (key, params = null) => translate(language, key, params);
+const say = (el, key, params = null, error = false) => {
+  dynamicText.set(el, { key, params });
+  el.textContent = t(key, params);
+  if (el.classList && typeof el.classList.toggle === "function") el.classList.toggle("error", error);
+};
 const setHidden = (id,yes) => { byId(id).hidden=!!yes; };
+const focusById = (id) => { const el = byId(id); if (el && typeof el.focus === "function") el.focus(); };
+const setFieldInvalid = (input, invalid) => {
+  if (!input || typeof input.setAttribute !== "function") return;
+  if (invalid) input.setAttribute("aria-invalid", "true");
+  else input.removeAttribute("aria-invalid");
+};
+function markProfileInvalid(field) {
+  const form = byId("profile-form");
+  for (const name of Object.keys(PROFILE_HINTS)) {
+    const input = form.elements.namedItem(name);
+    setFieldInvalid(input, name === field);
+    if (input && typeof input.setAttribute === "function") {
+      input.setAttribute("aria-describedby", field === name ? PROFILE_HINTS[name] + " profile-status" : PROFILE_HINTS[name]);
+    }
+  }
+  if (field) {
+    const input = form.elements.namedItem(field);
+    if (input && typeof input.focus === "function") input.focus();
+  }
+}
+function clearSignInInvalid() {
+  const form = byId("sign-in");
+  for (const name of ["email","password"]) setFieldInvalid(form.elements.namedItem(name), false);
+}
+function markSignInInvalid() {
+  const form = byId("sign-in");
+  let first = null;
+  for (const name of ["email","password"]) {
+    const input = form.elements.namedItem(name);
+    setFieldInvalid(input, true);
+    if (!first && input) first = input;
+  }
+  if (first && typeof first.focus === "function") first.focus();
+}
 function reset() {
   state.token=null; state.user=null; state.member=null; state.profile=null;state.feedback=[];
   setHidden("private-area",true);setHidden("public-area",false);
@@ -13,7 +57,14 @@ function reset() {
   byId("feedback-delete").disabled=true;byId("feedback-form").reset();
   byId("export-btn").disabled=true;byId("delete-btn").disabled=true;
   byId("sign-in").reset();byId("profile-form").reset();
-  notice(authStatus,"Invite-only beta. No public accounts or profiles are shown.");
+  byId("account-email").textContent="";
+  dynamicText.delete(byId("account-email"));
+  say(byId("member-state"),"private.memberState");
+  say(byId("member-notice"),"private.memberNoticePending");
+  say(profileStatus,"profile.statusIdle");
+  say(byId("feedback-status"),"feedback.statusIdle");
+  say(authStatus,"auth.idle");
+  markProfileInvalid(null);
 }
 async function api(path, options={}) {
   const headers = { "apikey": PUBLISHABLE, "content-type":"application/json" };
@@ -35,10 +86,10 @@ async function loadPrivate() {
   const rows=await api("/rest/v1/prizmaa_private_members?select=member_role,membership_state,adult_review_state&user_id=eq."+id);
   state.member=Array.isArray(rows)?rows[0]||null:null;
   setHidden("public-area",true);setHidden("private-area",false);
-  byId("account-email").textContent="Signed in: "+(u.email||"private member");
+  say(byId("account-email"),"private.signedIn",{email:u.email||t("private.memberFallback")});
   const approved=memberApproved(state.member);
-  byId("member-state").textContent=approved?"Verified invited member":"Invitation review required";
-  byId("member-notice").textContent=approved?"Your profile is private and only editable by you.":"A verified adult invitation is required. Profile access and public discovery remain blocked.";
+  say(byId("member-state"),approved?"private.stateApproved":"private.stateReview");
+  say(byId("member-notice"),approved?"private.noticeApproved":"private.noticeReview");
   byId("profile-form").hidden=!approved;
   byId("feedback-form").hidden=!approved;
   byId("feedback-delete").disabled=false;
@@ -47,10 +98,10 @@ async function loadPrivate() {
     const feedbackRows=await api("/rest/v1/prizmaa_product_feedback?select=feedback_id,area,rating,created_at&user_id=eq."+id+"&order=created_at.desc&limit=600");
     if(!Array.isArray(feedbackRows)) throw Error("INVALID_FEEDBACK_HISTORY");
     state.feedback=feedbackRows;
-    notice(byId("feedback-status"),"Stored ratings on this account: "+state.feedback.length+" (no free-text responses).");
+    say(byId("feedback-status"),"feedback.stored",{count:state.feedback.length});
   } catch {
     state.feedback=[];
-    notice(byId("feedback-status"),"Optional feedback history is temporarily unavailable. Your membership stays private.",true);
+    say(byId("feedback-status"),"feedback.unavailable",null,true);
   }
   byId("export-btn").disabled=false;
   byId("delete-btn").disabled=!approved;
@@ -61,16 +112,19 @@ async function loadPrivate() {
     form.elements.namedItem("display_name").value=state.profile?.display_name||"";
     form.elements.namedItem("location_label").value=state.profile?.location_label||"";
     form.elements.namedItem("bio").value=state.profile?.bio||"";
-    notice(profileStatus,state.profile?"Private profile loaded. Discovery stays disabled.":"No profile yet. Create one privately.");
+    markProfileInvalid(null);
+    say(profileStatus,state.profile?"profile.loaded":"profile.empty");
   } else {
     state.profile=null;
-    notice(profileStatus,"Private profile editing requires verified invitation review.");
+    markProfileInvalid(null);
+    say(profileStatus,"profile.reviewRequired");
   }
 }
 byId("sign-in").addEventListener("submit",async(e)=>{
   e.preventDefault();
   const btn=byId("login-btn");btn.disabled=true;
-  notice(authStatus,"Checking your invitation…");
+  clearSignInInvalid();
+  say(authStatus,"auth.checking");
   const form=e.currentTarget;
   const email=String(form.elements.namedItem("email").value||"").trim();
   const password=String(form.elements.namedItem("password").value||"");
@@ -80,9 +134,12 @@ byId("sign-in").addEventListener("submit",async(e)=>{
     state.token=auth.access_token;
     form.elements.namedItem("password").value="";
     await loadPrivate();
+    focusById("private-title");
   } catch (err) {
+    const unavailable=err?.message==="SERVICE_UNAVAILABLE";
     reset();
-    notice(authStatus,err?.message==="SERVICE_UNAVAILABLE"?"Private membership service is temporarily unavailable. Please try again later.":"Sign-in could not be completed. Check your invitation and credentials.",true);
+    say(authStatus,unavailable?"auth.serviceUnavailable":"auth.signInFailed",null,true);
+    if(!unavailable) markSignInInvalid();
   } finally { btn.disabled=false; }
 });
 byId("profile-form").addEventListener("submit",async(e)=>{
@@ -95,10 +152,14 @@ byId("profile-form").addEventListener("submit",async(e)=>{
     const rows=await api("/rest/v1/prizmaa_private_profiles?on_conflict=user_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify(payload)});
     state.profile=Array.isArray(rows)?rows[0]||null:null;
     if(!state.profile || state.profile.user_id!==state.user.id || state.profile.visible_in_discovery!==false)throw Error("NOT_CONFIRMED");
-    notice(profileStatus,"Saved to private authenticated storage. Public discovery remains OFF.");
+    markProfileInvalid(null);
+    say(profileStatus,"profile.saved");
   }catch(err){
     const kind=String(err?.message||"");
-    notice(profileStatus,kind==="NAME_LENGTH"?"Use a name of 2–36 characters.":kind==="LOCATION_UNSAFE"?"Use a general region, not a postal code or coordinates.":kind==="BIO_LENGTH"?"Bio must be under 400 characters.":"Save was not confirmed. No public profile was created.",true);
+    const field=kind==="NAME_LENGTH"?"display_name":kind==="LOCATION_UNSAFE"?"location_label":kind==="BIO_LENGTH"?"bio":null;
+    const key=kind==="NAME_LENGTH"?"profile.errorName":kind==="LOCATION_UNSAFE"?"profile.errorLocation":kind==="BIO_LENGTH"?"profile.errorBio":"profile.errorSave";
+    say(profileStatus,key,null,true);
+    markProfileInvalid(field);
   }finally{btn.disabled=false;}
 });
 byId("feedback-form").addEventListener("submit",async(e)=>{
@@ -106,27 +167,28 @@ byId("feedback-form").addEventListener("submit",async(e)=>{
   if(!state.token||!state.user||!memberApproved(state.member))return;
   const form=e.currentTarget,btn=byId("feedback-btn");
   btn.disabled=true;
-  try{
+  try {
     const data=normalizeFeedback(form.elements.namedItem("area").value,form.elements.namedItem("rating").value,form.elements.namedItem("consent").checked);
     const rows=await api("/rest/v1/prizmaa_product_feedback",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({...data,user_id:state.user.id})});
     if(!Array.isArray(rows)||rows.length!==1||rows[0].user_id!==state.user.id)throw Error("NOT_CONFIRMED");
     state.feedback.unshift({feedback_id:rows[0].feedback_id,area:data.area,rating:data.rating,created_at:rows[0].created_at});
     form.reset();
-    notice(byId("feedback-status"),"Thank you. Your optional rating was recorded. No profile or private conversations were analyzed.");
+    say(byId("feedback-status"),"feedback.thanks");
   }catch(err){
     const m=String(err?.message||"");
-    notice(byId("feedback-status"),m==="FEEDBACK_CONSENT_REQUIRED"?"Please choose whether to opt in.":m==="FEEDBACK_AREA_INVALID"||m==="FEEDBACK_RATING_INVALID"?"Choose a valid area and rating.":"This rating was not confirmed. You may have already rated this area today.",true);
+    const key=m==="FEEDBACK_CONSENT_REQUIRED"?"feedback.errorConsent":m==="FEEDBACK_AREA_INVALID"||m==="FEEDBACK_RATING_INVALID"?"feedback.errorChoice":"feedback.errorConfirm";
+    say(byId("feedback-status"),key,null,true);
   }finally{btn.disabled=false;}
 });
 byId("feedback-delete").addEventListener("click",async()=>{
   if(!state.token||!state.user)return;
-  if(window.prompt("Type DELETE FEEDBACK to erase your optional product ratings.")!=="DELETE FEEDBACK")return;
+  if(window.prompt(t("feedback.deletePrompt"))!=="DELETE FEEDBACK")return;
   const btn=byId("feedback-delete");btn.disabled=true;
-  try{
+  try {
     await api("/rest/v1/prizmaa_product_feedback?user_id=eq."+encodeURIComponent(state.user.id),{method:"DELETE"});
     state.feedback=[];
-    notice(byId("feedback-status"),"Your ratings were deleted. Aggregated historical quality signals are not user identifiable.");
-  }catch{notice(byId("feedback-status"),"Feedback deletion could not be confirmed.",true);}finally{btn.disabled=false;}
+    say(byId("feedback-status"),"feedback.deleted");
+  }catch{say(byId("feedback-status"),"feedback.deleteError",null,true);}finally{btn.disabled=false;}
 });
 byId("export-btn").addEventListener("click",async()=>{
   if(!state.token||!state.user)return;
@@ -134,7 +196,7 @@ byId("export-btn").addEventListener("click",async()=>{
     const own=await api("/rest/v1/prizmaa_product_feedback?select=feedback_id,area,rating,created_at&user_id=eq."+encodeURIComponent(state.user.id)+"&order=created_at.desc&limit=600");
     if(!Array.isArray(own))throw Error("EXPORT_UNVERIFIED");
     state.feedback=own;
-  } catch { notice(byId("feedback-status"),"Export was stopped because the feedback history could not be verified.",true); return; }
+  } catch { say(byId("feedback-status"),"export.error",null,true); return; }
   const report={...privateExport(state.user,state.member,state.profile),optional_feedback:state.feedback};
   const data=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(data);
@@ -143,7 +205,7 @@ byId("export-btn").addEventListener("click",async()=>{
 });
 byId("delete-btn").addEventListener("click",async()=>{
   if(!state.token||!state.user||!memberApproved(state.member))return;
-  if(window.prompt("Type DELETE PROFILE to remove your private profile. Your login account remains.")!=="DELETE PROFILE")return;
+  if(window.prompt(t("profile.deletePrompt"))!=="DELETE PROFILE")return;
   byId("delete-btn").disabled=true;
   try{
     const ownPath="/rest/v1/prizmaa_private_profiles?user_id=eq."+encodeURIComponent(state.user.id);
@@ -153,23 +215,65 @@ byId("delete-btn").addEventListener("click",async()=>{
     const remaining=await api(ownPath+"&select=user_id");
     if(!Array.isArray(remaining)||remaining.length!==0)throw Error("DELETE_NOT_VERIFIED");
     state.profile=null;byId("profile-form").reset();
-    notice(profileStatus,"Your private profile was deleted; login membership remains.");
+    markProfileInvalid(null);
+    say(profileStatus,"profile.deleted");
   }catch{
-    notice(profileStatus,"Deletion could not be verified. Please try again.",true);
+    say(profileStatus,"profile.deleteError",null,true);
   }finally{byId("delete-btn").disabled=false;}
 });
 byId("logout-btn").addEventListener("click",async()=>{
   try{if(state.token)await api("/auth/v1/logout",{method:"POST"});}catch{}
   reset();
+  focusById("signin-title");
 });
+const languageSelect = byId("lang");
+function setLanguage(next, { updateUrl = true } = {}) {
+  language = applyTranslations(document, normalizeLanguage(next));
+  if (languageSelect) languageSelect.value = language;
+  const proofLink = byId("proof-link");
+  if (proofLink) proofLink.href = localizedHref("./proof.html", language);
+  for (const [el, entry] of dynamicText) el.textContent = t(entry.key, entry.params);
+  document.title = document.body.classList.contains("covered") ? t("cover.title") : t("meta.title");
+  if (updateUrl && typeof history !== "undefined" && typeof location !== "undefined") replaceLanguageInUrl(history, location, language);
+}
+if (languageSelect) languageSelect.addEventListener("change", () => setLanguage(languageSelect.value));
 function cover(on){
-  document.body.classList.toggle("covered",on);
-  document.title=on?"Notes":"PRIZMAA · Private Workspace";
-  if(on)byId("restore").focus();
+  const next=!!on;
+  if(document.body.classList.contains("covered")===next)return;
+  document.body.classList.toggle("covered",next);
+  document.title=next?t("cover.title"):t("meta.title");
+  const shell=byId("shell"),dialog=byId("cover-dialog"),restore=byId("restore"),quickhide=byId("quickhide");
+  if(next){
+    // The dialog must be focusable and visible to assistive tech before focus enters it.
+    if(dialog){
+      dialog.inert=false;
+      if(typeof dialog.removeAttribute==="function") dialog.removeAttribute("aria-hidden");
+    }
+    const active=document.activeElement;
+    restoreFocusTo=active && active!==document.body && active!==restore && typeof active.focus==="function" ? active : quickhide;
+    restore.focus();
+    if(shell){
+      shell.inert=true;
+      if(typeof shell.setAttribute==="function") shell.setAttribute("aria-hidden","true");
+    }
+  } else {
+    if(shell){
+      shell.inert=false;
+      if(typeof shell.removeAttribute==="function") shell.removeAttribute("aria-hidden");
+    }
+    if(dialog){
+      dialog.inert=true;
+      if(typeof dialog.setAttribute==="function") dialog.setAttribute("aria-hidden","true");
+    }
+    const target=restoreFocusTo && typeof restoreFocusTo.focus==="function" ? restoreFocusTo : quickhide;
+    restoreFocusTo=null;
+    if(target && target!==document.body) target.focus();
+  }
 }
 byId("quickhide").addEventListener("click",()=>cover(true));
 byId("restore").addEventListener("click",()=>cover(false));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();cover(!document.body.classList.contains("covered"));}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)cover(true);});
 window.addEventListener("pagehide",()=>{state.token=null;state.user=null;state.member=null;state.profile=null;state.feedback=[];});
+setLanguage(normalizeLanguage(languageFromSearch(typeof location !== "undefined" ? location.search : "")));
 reset();
