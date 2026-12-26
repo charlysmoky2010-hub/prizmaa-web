@@ -1,0 +1,49 @@
+{
+  "manifest_audit": {
+    "checked": 1,
+    "passed": true,
+    "problems": []
+  },
+  "passed": true,
+  "record_audits": [
+    {
+      "passed": true,
+      "record_id": "lux_power_conservation_and_interference",
+      "verdict": "PASS",
+      "violations": []
+    },
+    {
+      "passed": true,
+      "record_id": "pbit_quantization_roundtrip",
+      "verdict": "PASS",
+      "violations": []
+    },
+    {
+      "passed": true,
+      "record_id": "mnemos_vs_nearest_neighbor",
+      "verdict": "PASS",
+      "violations": []
+    },
+    {
+      "passed": true,
+      "record_id": "genesis_mzi_phase_learning",
+      "verdict": "PASS",
+      "violations": []
+    },
+    {
+      "passed": true,
+      "record_id": "autos_calibration_fault_detection",
+      "verdict": "PASS",
+      "violations": []
+    },
+    {
+      "passed": true,
+      "record_id": "chronos_replay_and_tamper_detection",
+      "verdict": "PASS",
+      "violations": []
+    }
+  ],
+  "schema": "PTN_MAAT_AUDIT_V1",
+  "verdict": "PASS",
+  "violations": []
+}
